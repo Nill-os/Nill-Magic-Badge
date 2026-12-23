@@ -210,8 +210,9 @@ class _GifAnimationGridViewState extends State<GifAnimationGridView> {
       ),
     ]..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
 
-    return Consumer<AnimationBadgeProvider>(
-      builder: (context, animProv, _) => GridView.builder(
+    return Selector<AnimationBadgeProvider, bool>(
+      selector: (_, p) => p.isGifActive,
+      builder: (context, isGifActive, _) => GridView.builder(
         controller: widget.nested ? null : _scrollController,
         shrinkWrap: true,
         physics: widget.nested
@@ -229,7 +230,7 @@ class _GifAnimationGridViewState extends State<GifAnimationGridView> {
           final item = items[i];
           if (item.isGif) {
             final isSelected =
-                animProv.isGifActive && widget.selectedGifPath == item.path;
+                isGifActive && widget.selectedGifPath == item.path;
             return _GifTile(
               path: item.path!,
               label: item.label,
@@ -309,10 +310,14 @@ class _AnimationGifTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AnimationBadgeProvider>(
-      builder: (context, animProv, _) {
+    return Selector<AnimationBadgeProvider, bool>(
+      selector: (_, p) {
         final badgeAnimation = animationMap[index];
-        final isSelected = animProv.isAnimationActive(badgeAnimation);
+        return p.isAnimationActive(badgeAnimation);
+      },
+      builder: (context, isSelected, _) {
+        final animProv = context.read<AnimationBadgeProvider>();
+        final badgeAnimation = animationMap[index];
         return GestureDetector(
           onTap: () async {
             if (isSelected) {
@@ -427,14 +432,19 @@ class _AnimatingLedPreviewState extends State<_AnimatingLedPreview> {
     super.initState();
     _grid = List.generate(_rows, (_) => List.generate(_cols, (_) => false));
     _work = List.generate(_rows, (_) => List.generate(_cols, (_) => false));
+    _startTimer();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
     _timer = Timer.periodic(const Duration(milliseconds: 150), (_) {
+      if (!TickerMode.valuesOf(context).enabled) return;
       widget.animation.processAnimation(_rows, _cols, _index, _grid, _work);
-      setState(() {
-        final tmp = _grid;
-        _grid = _work;
-        _work = tmp;
-        _index++;
-      });
+      final tmp = _grid;
+      _grid = _work;
+      _work = tmp;
+      _index++;
+      setState(() {});
     });
   }
 
@@ -446,7 +456,9 @@ class _AnimatingLedPreviewState extends State<_AnimatingLedPreview> {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(painter: _LedPainter(grid: _grid));
+    return RepaintBoundary(
+      child: CustomPaint(painter: _LedPainter(grid: _grid, generation: _index)),
+    );
   }
 }
 
@@ -480,7 +492,8 @@ class _AnimatingGifLedPreviewState extends State<_AnimatingGifLedPreview> {
       if (!mounted || frames.isEmpty) return;
       setState(() => _frames = frames);
       _timer = Timer.periodic(const Duration(milliseconds: 150), (_) {
-        if (mounted) setState(() => _index = (_index + 1) % _frames.length);
+        if (!mounted || !TickerMode.valuesOf(context).enabled) return;
+        setState(() => _index = (_index + 1) % _frames.length);
       });
     } catch (_) {}
   }
@@ -494,14 +507,20 @@ class _AnimatingGifLedPreviewState extends State<_AnimatingGifLedPreview> {
   @override
   Widget build(BuildContext context) {
     if (_frames.isEmpty) return const SizedBox.shrink();
-    return CustomPaint(painter: _LedPainter(grid: _frames[_index]));
+    return RepaintBoundary(
+      child: CustomPaint(painter: _LedPainter(grid: _frames[_index], generation: _index)),
+    );
   }
 }
 
 class _LedPainter extends CustomPainter {
   final List<List<bool>> grid;
+  final int generation;
 
-  const _LedPainter({required this.grid});
+  const _LedPainter({required this.grid, this.generation = 0});
+
+  static final _onPaint = Paint()..color = const Color(0xFF5C0000);
+  static final _offPaint = Paint()..color = const Color(0xFF1A2030);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -512,20 +531,17 @@ class _LedPainter extends CustomPainter {
     final cellH = size.height / rows;
     final r = math.min(cellW, cellH) * 0.38;
 
-    final onPaint = Paint()..color = const Color(0xFF5C0000);
-    final offPaint = Paint()..color = const Color(0xFF1A2030);
-
     for (int row = 0; row < rows; row++) {
       for (int col = 0; col < cols; col++) {
         canvas.drawCircle(
           Offset(col * cellW + cellW / 2, row * cellH + cellH / 2),
           r,
-          grid[row][col] ? onPaint : offPaint,
+          grid[row][col] ? _onPaint : _offPaint,
         );
       }
     }
   }
 
   @override
-  bool shouldRepaint(_LedPainter old) => old.grid != grid;
+  bool shouldRepaint(_LedPainter old) => old.generation != generation;
 }

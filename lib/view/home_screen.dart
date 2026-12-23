@@ -299,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    Provider.of<InlineImageProvider>(context);
+    Provider.of<InlineImageProvider>(context, listen: false);
 
     return ValueListenableBuilder<Locale?>(
       valueListenable: appLocale,

@@ -54,11 +54,9 @@ class BadgeActionButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = GetIt.instance.get<LocalizationService>().l10n;
-    return Consumer<AnimationBadgeProvider>(
-      builder: (context, animationProvider, _) {
-        final showSave = !animationProvider.isSpecialAnimationSelected() &&
-            !animationProvider.isGifActive &&
-            animationProvider.imageHex == null;
+    return Selector<AnimationBadgeProvider, bool>(
+      selector: (_, p) => !p.isSpecialAnimationSelected() && !p.isGifActive && p.imageHex == null,
+      builder: (context, showSave, _) {
         return Row(
           children: [
             if (showSave) ...[
