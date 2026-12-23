@@ -61,8 +61,9 @@ List<int> _groupRank(String assetPath) {
 
 class VectorGridView extends StatefulWidget {
   final ScrollController? controller;
+  final bool nested;
 
-  const VectorGridView({super.key, this.controller});
+  const VectorGridView({super.key, this.controller, this.nested = false});
 
   @override
   State<VectorGridView> createState() => _VectorGridViewState();
@@ -156,9 +157,9 @@ class _VectorGridViewState extends State<VectorGridView> {
       builder: (context, constraints) {
         final int crossAxisCount = _columnsForWidth(constraints.maxWidth);
         return GridView.builder(
-          controller: _scrollController,
+          controller: widget.nested ? null : _scrollController,
           shrinkWrap: true,
-          physics: const AlwaysScrollableScrollPhysics(),
+          physics: widget.nested ? const NeverScrollableScrollPhysics() : const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(right: 4.0),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
@@ -218,6 +219,8 @@ class _VectorGridViewState extends State<VectorGridView> {
                 child: Padding(
                   padding: const EdgeInsets.all(2.0),
                   child: Image.memory(
+                    color: colorOnSurface,
+                    colorBlendMode: BlendMode.srcIn,
                     imageBytes,
                     fit: BoxFit.contain,
                     filterQuality: FilterQuality.none,

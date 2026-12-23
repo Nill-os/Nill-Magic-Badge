@@ -22,23 +22,28 @@ class BadgeActionButtons extends StatelessWidget {
   Widget _actionButton({
     required String label,
     required Future<void> Function() onTap,
+    bool isPrimary = false,
   }) {
     final double height = math.min(50.h, 54.0);
     return SizedBox(
       height: height,
-      child: FilledButton.tonal(
+      child: OutlinedButton(
         onPressed: onTap,
-        style: FilledButton.styleFrom(
-          backgroundColor: colorSurfaceMuted,
-          foregroundColor: colorTextStrong,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: isPrimary ? colorPrimary.withAlpha(20) : colorGlass,
+          foregroundColor: isPrimary ? colorPrimary : colorOnSurface,
           elevation: 0,
           textStyle: TextStyle(
             fontSize: 14.sp,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.3,
           ),
+          side: BorderSide(
+            color: isPrimary ? colorPrimary : colorGlassBorder,
+            width: 1.5,
+          ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.medium.r),
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
         child: Text(label),
@@ -51,10 +56,12 @@ class BadgeActionButtons extends StatelessWidget {
     final l10n = GetIt.instance.get<LocalizationService>().l10n;
     return Consumer<AnimationBadgeProvider>(
       builder: (context, animationProvider, _) {
-        final isSpecial = animationProvider.isSpecialAnimationSelected();
+        final showSave = !animationProvider.isSpecialAnimationSelected() &&
+            !animationProvider.isGifActive &&
+            animationProvider.imageHex == null;
         return Row(
           children: [
-            if (!isSpecial) ...[
+            if (showSave) ...[
               Expanded(
                 child: _actionButton(
                   label: l10n.save,
@@ -67,6 +74,7 @@ class BadgeActionButtons extends StatelessWidget {
               child: _actionButton(
                 label: l10n.transferButton,
                 onTap: onTransfer,
+                isPrimary: true,
               ),
             ),
           ],

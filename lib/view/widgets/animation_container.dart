@@ -150,12 +150,19 @@ class _AniContainerState extends State<AniContainer> {
 
           animationCardState.setAnimationMode(badgeAnimation);
         },
-        child: Card(
-          surfaceTintColor: colorSurface,
-          color: animationCardState.isAnimationActive(badgeAnimation)
-              ? colorPrimaryDark
-              : drawerHeaderTitle,
-          elevation: 5,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: animationCardState.isAnimationActive(badgeAnimation)
+                ? colorPrimary.withAlpha(25)
+                : colorGlass,
+            border: Border.all(
+              color: animationCardState.isAnimationActive(badgeAnimation)
+                  ? colorPrimary
+                  : colorGlassBorder,
+              width: animationCardState.isAnimationActive(badgeAnimation) ? 1.5 : 1,
+            ),
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -166,8 +173,8 @@ class _AniContainerState extends State<AniContainer> {
                         size: 36,
                         color:
                             animationCardState.isAnimationActive(badgeAnimation)
-                                ? colorOnPrimary
-                                : const Color.fromARGB(255, 117, 117, 117),
+                                ? colorPrimary
+                                : colorTextMuted,
                       )
                     : (widget.animation != null
                         ? Image.asset(
@@ -175,12 +182,9 @@ class _AniContainerState extends State<AniContainer> {
                             fit: BoxFit.fill,
                             color: animationCardState
                                     .isAnimationActive(badgeAnimation)
-                                ? colorOnPrimary
-                                : null,
-                            colorBlendMode: animationCardState
-                                    .isAnimationActive(badgeAnimation)
-                                ? BlendMode.srcIn
-                                : null,
+                                ? colorPrimary
+                                : colorTextMuted,
+                            colorBlendMode: BlendMode.srcIn,
                           )
                         : SizedBox.shrink()),
               ),
@@ -191,8 +195,11 @@ class _AniContainerState extends State<AniContainer> {
                   style: TextStyle(
                     fontSize: 9.sp,
                     color: animationCardState.isAnimationActive(badgeAnimation)
-                        ? colorOnPrimary
-                        : colorOnSurface,
+                        ? colorPrimary
+                        : colorTextMuted,
+                    fontWeight: animationCardState.isAnimationActive(badgeAnimation)
+                        ? FontWeight.w600
+                        : FontWeight.normal,
                   ),
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,

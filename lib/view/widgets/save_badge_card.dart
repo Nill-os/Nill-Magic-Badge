@@ -53,16 +53,12 @@ class SaveBadgeCard extends StatelessWidget {
         padding: EdgeInsets.all(6.dg),
         margin: EdgeInsets.all(10.dg),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.grey.shade300 : colorSurface,
-          borderRadius: BorderRadius.circular(AppRadius.small.dg),
-          boxShadow: [
-            BoxShadow(
-              color: colorShadow.withValues(alpha: 0.5),
-              spreadRadius: 2,
-              blurRadius: 5,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          color: isSelected ? colorPrimary.withAlpha(20) : colorGlass,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isSelected ? colorPrimary : colorGlassBorder,
+            width: isSelected ? 1.5 : 1,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,7 +87,7 @@ class SaveBadgeCard extends StatelessWidget {
                             horizontal: 8.w, vertical: 4.h),
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: Colors.grey.shade400,
+                            color: colorTextMuted,
                             width: 1,
                           ),
                           borderRadius:
@@ -117,7 +113,7 @@ class SaveBadgeCard extends StatelessWidget {
                             Icon(
                               Icons.edit_outlined,
                               size: 14,
-                              color: Colors.grey.shade600,
+                              color: colorTextMuted,
                             ),
                           ],
                         ),

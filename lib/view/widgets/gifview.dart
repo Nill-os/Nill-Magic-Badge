@@ -274,9 +274,9 @@ class _GifTile extends StatelessWidget {
             width: isSelected ? 1.5 : 0,
           ),
         ),
-        surfaceTintColor: Colors.white,
-        color: isSelected ? const Color(0xFFFFF2F2) : Colors.white,
-        elevation: 2,
+        surfaceTintColor: colorTransparent,
+        color: isSelected ? colorPrimary.withAlpha(25) : colorGlass,
+        elevation: 0,
         child: Padding(
           padding: const EdgeInsets.all(6.0),
           child: Column(
@@ -342,9 +342,9 @@ class _AnimationGifTile extends StatelessWidget {
                 width: isSelected ? 1.5 : 0,
               ),
             ),
-            surfaceTintColor: Colors.white,
-            color: isSelected ? const Color(0xFFFFF2F2) : Colors.white,
-            elevation: 2,
+            surfaceTintColor: colorTransparent,
+            color: isSelected ? colorPrimary.withAlpha(25) : colorGlass,
+            elevation: 0,
             child: Padding(
               padding: const EdgeInsets.all(6.0),
               child: Column(
@@ -355,7 +355,7 @@ class _AnimationGifTile extends StatelessWidget {
                     child: badgeAnimation != null
                         ? _AnimatingLedPreview(animation: badgeAnimation)
                         : Icon(icon,
-                            color: isSelected ? colorPrimary : Colors.black54),
+                            color: isSelected ? colorPrimary : colorTextMuted),
                   ),
                   const SizedBox(height: 4),
                   _TileFooter(label: label, isSelected: isSelected),
@@ -393,7 +393,7 @@ class _TileFooter extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: isSelected ? colorPrimary : Colors.black87,
+              color: isSelected ? colorPrimary : colorTextStrong,
               fontSize: 11,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
             ),
@@ -513,7 +513,7 @@ class _LedPainter extends CustomPainter {
     final r = math.min(cellW, cellH) * 0.38;
 
     final onPaint = Paint()..color = const Color(0xFF5C0000);
-    final offPaint = Paint()..color = const Color(0xFFEEEEEE);
+    final offPaint = Paint()..color = const Color(0xFF1A2030);
 
     for (int row = 0; row < rows; row++) {
       for (int col = 0; col < cols; col++) {

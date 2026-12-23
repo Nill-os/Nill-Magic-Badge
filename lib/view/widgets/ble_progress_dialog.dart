@@ -57,7 +57,7 @@ class BleProgressDialog extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.small.r),
                       child: LinearProgressIndicator(
                         value: progress,
-                        backgroundColor: colorSurfaceMuted,
+                        backgroundColor: colorBorder,
                         color: indicatorColor,
                         minHeight: 6.h,
                       ),

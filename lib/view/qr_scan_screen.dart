@@ -103,7 +103,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
             width: 240,
             height: 240,
             decoration: BoxDecoration(
-              border: Border.all(color: colorOnPrimary, width: 3),
+              border: Border.all(color: colorOnSurface, width: 3),
               borderRadius: BorderRadius.circular(AppRadius.medium),
             ),
           ),
@@ -117,7 +117,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                 Text(
                   l10n.scanQrInstruction,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: colorOnPrimary, fontSize: 14),
+                  style: const TextStyle(color: colorOnSurface, fontSize: 14),
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(

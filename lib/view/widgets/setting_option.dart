@@ -16,7 +16,7 @@ Widget buildSwitchCard({
     elevation: 0,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.medium),
-      side: BorderSide(color: Colors.grey.shade300),
+      side: BorderSide(color: colorBorder),
     ),
     child: SwitchListTile(
       secondary: icon != null

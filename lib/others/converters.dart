@@ -6,8 +6,11 @@ import 'package:badgemagic/others/clipart_image_processor.dart';
 import 'package:badgemagic/others/data_to_bytearray_converter.dart';
 import 'package:badgemagic/others/file_helper.dart';
 import 'package:badgemagic/others/image_utils.dart';
+import 'package:badgemagic/providers/custom_font_provider.dart';
 import 'package:badgemagic/providers/font_provider.dart';
 import 'package:badgemagic/providers/inline_image_provider.dart';
+import 'package:badgemagic/providers/pixel_emoji_provider.dart';
+import 'package:badgemagic/providers/text_size_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get_it/get_it.dart';
 
@@ -72,6 +75,17 @@ class Converters {
     }
     return List.generate(
         height, (r) => [...matrix[r].sublist(left, right + 1), false]);
+  }
+
+  List<List<bool>> _sizedCharMatrix(List<List<bool>> matrix) {
+    final prov = GetIt.instance.isRegistered<TextSizeProvider>()
+        ? GetIt.instance<TextSizeProvider>()
+        : null;
+    final wScale = prov?.widthScale ?? 5;
+    final hScale = prov?.heightScale ?? 5;
+    var result = applyWidthScale(matrix, wScale);
+    result = applyHeightScale(result, hScale);
+    return _trimAndPadCharMatrix(result);
   }
 
   List<String> _matrixToHex(List<List<bool>> matrix) {
@@ -193,36 +207,7 @@ class Converters {
   Future<List<String>> _processCustomFontMessage(
       String text, TextStyle style) async {
     try {
-      List<Map<String, dynamic>> segments = [];
-      String currentText = '';
-      int i = 0;
-      while (i < text.length) {
-        if (text[i] == '<' && i + 5 < text.length && text[i + 5] == '>') {
-          if (currentText.isNotEmpty) {
-            segments.add({'type': 'text', 'content': currentText});
-            currentText = '';
-          }
-          segments.add(
-              {'type': 'image', 'index': int.parse(text[i + 2] + text[i + 3])});
-          i += 6;
-        } else if (text[i] == '|') {
-          if (currentText.trim().isNotEmpty) {
-            segments.add({'type': 'text', 'content': currentText.trim()});
-            currentText = '';
-          }
-          segments.add({'type': 'frame_break'});
-          i++;
-        } else {
-          currentText += text[i];
-          i++;
-        }
-      }
-      if (currentText.isNotEmpty) {
-        String content = text.contains('|') ? currentText.trim() : currentText;
-        if (content.isNotEmpty) {
-          segments.add({'type': 'text', 'content': content});
-        }
-      }
+      final segments = _parseSegments(text);
 
       final bool hasFrameBreak =
           segments.any((s) => s['type'] == 'frame_break');
@@ -241,7 +226,7 @@ class Converters {
             final matrixData = await renderTextToMatrix(char, style,
                 rows: 11, hasDescender: hasDescender);
             List<List<bool>> charMatrix = matrixData['matrix'];
-            charMatrix = _trimAndPadCharMatrix(charMatrix);
+            charMatrix = _sizedCharMatrix(charMatrix);
             final charWidth = charMatrix.isNotEmpty ? charMatrix[0].length : 0;
             if (hasFrameBreak &&
                 combinedMatrix[0].length - frameStartCol + charWidth > 44) {
@@ -271,6 +256,14 @@ class Converters {
           if (clipartMatrix.isEmpty) continue;
           for (int row = 0; row < 11; row++) {
             combinedMatrix[row].addAll(clipartMatrix[row].map((v) => v == 1));
+          }
+        } else if (segment['type'] == 'emoji') {
+          final grid = PixelEmojiProvider.gridFor(segment['name']);
+          if (grid.isEmpty) continue;
+          final scaled = _scaleEmojiGrid(grid);
+          final padded = _trimAndPadCharMatrix(scaled);
+          for (int row = 0; row < 11; row++) {
+            combinedMatrix[row].addAll(row < padded.length ? padded[row] : List.filled(padded[0].length, false));
           }
         }
       }
@@ -318,7 +311,8 @@ class Converters {
     final fontProvider = GetIt.instance<FontProvider>();
     final usingCustomFont = fontProvider.selectedFont != null;
 
-    List<String> hexStrings = usingCustomFont
+    List<String> hexStrings;
+    hexStrings = usingCustomFont
         ? await _processCustomFontMessage(
             message, fontProvider.selectedTextStyle)
         : await _processDefaultFont(message);
@@ -355,10 +349,19 @@ class Converters {
     }
   }
 
-  Future<List<String>> _processDefaultFont(String text) async {
+  List<List<bool>> _scaleEmojiGrid(List<List<bool>> grid) {
+    final prov = GetIt.instance.isRegistered<TextSizeProvider>()
+        ? GetIt.instance<TextSizeProvider>()
+        : null;
+    final eScale = prov?.emojiScale ?? 5;
+    var result = applyWidthScale(grid, eScale);
+    result = applyHeightScale(result, eScale);
+    return result;
+  }
+
+  List<Map<String, dynamic>> _parseSegments(String text) {
     List<Map<String, dynamic>> segments = [];
     String currentText = '';
-
     int i = 0;
     while (i < text.length) {
       if (text[i] == '<' && i + 5 < text.length && text[i + 5] == '>') {
@@ -369,6 +372,22 @@ class Converters {
         segments.add(
             {'type': 'image', 'index': int.parse(text[i + 2] + text[i + 3])});
         i += 6;
+      } else if (text[i] == '{') {
+        final close = text.indexOf('}', i + 1);
+        if (close != -1) {
+          final name = text.substring(i + 1, close);
+          if (PixelEmojiProvider.emojis.containsKey(name)) {
+            if (currentText.isNotEmpty) {
+              segments.add({'type': 'text', 'content': currentText});
+              currentText = '';
+            }
+            segments.add({'type': 'emoji', 'name': name});
+            i = close + 1;
+            continue;
+          }
+        }
+        currentText += text[i];
+        i++;
       } else if (text[i] == '|') {
         if (currentText.trim().isNotEmpty) {
           segments.add({'type': 'text', 'content': currentText.trim()});
@@ -387,10 +406,19 @@ class Converters {
         segments.add({'type': 'text', 'content': content});
       }
     }
+    return segments;
+  }
+
+  Future<List<String>> _processDefaultFont(String text) async {
+    final segments = _parseSegments(text);
 
     final bool hasFrameBreak = segments.any((s) => s['type'] == 'frame_break');
     List<List<bool>> combinedMatrix = List.generate(11, (_) => []);
     int frameStartCol = 0;
+    final fontStyle = GetIt.instance.isRegistered<CustomFontProvider>()
+        ? GetIt.instance<CustomFontProvider>()
+        : null;
+    await fontStyle?.loaded;
 
     for (var segment in segments) {
       if (segment['type'] == 'frame_break') {
@@ -400,8 +428,9 @@ class Converters {
         String segmentText = segment['content'];
         for (final char in segmentText.split('')) {
           if (!converter.charCodes.containsKey(char)) continue;
-          final charMatrix = _trimAndPadCharMatrix(
-              _charCodeToBoolMatrix(converter.charCodes[char]!));
+          final charMatrix = _sizedCharMatrix(_charCodeToBoolMatrix(
+              fontStyle?.getCharHex(char).join() ??
+                  converter.charCodes[char]!));
           final charWidth = charMatrix.isNotEmpty ? charMatrix[0].length : 0;
           if (hasFrameBreak &&
               combinedMatrix[0].length - frameStartCol + charWidth > 44) {
@@ -434,6 +463,14 @@ class Converters {
         if (clipartMatrix.isEmpty) continue;
         for (int row = 0; row < 11; row++) {
           combinedMatrix[row].addAll(clipartMatrix[row].map((v) => v == 1));
+        }
+      } else if (segment['type'] == 'emoji') {
+        final grid = PixelEmojiProvider.gridFor(segment['name']);
+        if (grid.isEmpty) continue;
+        final scaled = _scaleEmojiGrid(grid);
+        final padded = _trimAndPadCharMatrix(scaled);
+        for (int row = 0; row < 11; row++) {
+          combinedMatrix[row].addAll(row < padded.length ? padded[row] : List.filled(padded[0].length, false));
         }
       }
     }

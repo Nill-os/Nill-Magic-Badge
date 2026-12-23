@@ -1,3 +1,6 @@
+import 'package:badgemagic/models/speed.dart';
+import 'package:badgemagic/models/messages.dart';
+import 'package:badgemagic/models/data.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:badgemagic/communication/completed_state.dart';
@@ -31,9 +34,19 @@ import 'package:badgemagic/badge_animation/ani_beating_hearts.dart';
 import 'package:badgemagic/badge_animation/ani_fireworks.dart';
 import 'package:badgemagic/badge_animation/animation_abstract.dart';
 import 'package:badgemagic/badge_effect/badge_effect_abstract.dart';
+import 'package:badgemagic/badge_effect/border_effect.dart';
+import 'package:badgemagic/badge_effect/breathe_effect.dart';
+import 'package:badgemagic/badge_effect/fade_in_effect.dart';
+import 'package:badgemagic/badge_effect/fade_out_effect.dart';
 import 'package:badgemagic/badge_effect/flash_effect.dart';
 import 'package:badgemagic/badge_effect/invert_led_effect.dart';
 import 'package:badgemagic/badge_effect/marquee_effect.dart';
+import 'package:badgemagic/badge_effect/pulse_effect.dart';
+import 'package:badgemagic/badge_effect/rain_effect.dart';
+import 'package:badgemagic/badge_effect/scanner_effect.dart';
+import 'package:badgemagic/badge_effect/sparkle_effect.dart';
+import 'package:badgemagic/badge_effect/strobe_effect.dart';
+import 'package:badgemagic/badge_effect/underline_effect.dart';
 import 'package:badgemagic/constants.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:badgemagic/badge_animation/ani_equalizer.dart';
@@ -72,6 +85,48 @@ Map<int, BadgeEffect> effectMap = {
   0: InvertLEDEffect(),
   1: FlashEffect(),
   2: MarqueeEffect(),
+  3: BreatheEffect(),
+  4: ScannerEffect(),
+  5: UnderlineEffect(),
+  6: BorderEffect(),
+  7: StrobeEffect(),
+  8: FadeInEffect(),
+  9: FadeOutEffect(),
+  10: PulseEffect(),
+  11: RainEffect(),
+  12: SparkleEffect(),
+};
+
+const Map<int, String> effectNames = {
+  0: 'Invert',
+  1: 'Flash',
+  2: 'Marquee',
+  3: 'Breathe',
+  4: 'Scanner',
+  5: 'Underline',
+  6: 'Border',
+  7: 'Strobe',
+  8: 'Fade In',
+  9: 'Fade Out',
+  10: 'Pulse',
+  11: 'Rain',
+  12: 'Sparkle',
+};
+
+const Map<int, IconData> effectIcons = {
+  0: Icons.invert_colors,
+  1: Icons.flash_on,
+  2: Icons.markunread_mailbox,
+  3: Icons.air,
+  4: Icons.radar,
+  5: Icons.format_underlined,
+  6: Icons.border_all,
+  7: Icons.bolt,
+  8: Icons.trending_up,
+  9: Icons.trending_down,
+  10: Icons.favorite,
+  11: Icons.water_drop,
+  12: Icons.auto_awesome,
 };
 
 enum EffectType { flash, invert, marquee }
@@ -80,6 +135,16 @@ class AnimationBadgeProvider extends ChangeNotifier {
   int _animationIndex = 0;
   int _animationSpeed = aniSpeedStrategy(0);
   Timer? _timer;
+  int _effectSpeed = 4;
+
+  int get effectSpeed => _effectSpeed;
+
+  void setEffectSpeed(int speed) {
+    final clamped = speed.clamp(1, 8);
+    if (clamped == _effectSpeed) return;
+    _effectSpeed = clamped;
+    notifyListeners();
+  }
 
   List<List<bool>> _paintGrid =
       List.generate(11, (i) => List.generate(44, (j) => false));
@@ -94,7 +159,43 @@ class AnimationBadgeProvider extends ChangeNotifier {
 
   final Set<BadgeEffect?> _currentEffect = {};
 
+  List<String>? _imageHex;
+
+  List<String>? get imageHex => _imageHex;
+
+  void setImage(List<String> hex) {
+    clearGif();
+    if (isSpecialAnimationSelected()) resetToTextAnimation();
+    _imageHex = hex;
+    if (_timer == null || !_timer!.isActive) startTimer();
+    setNewGrid(hexStringToBool(hex.join()));
+  }
+
+  List<String> _imageFrame(Converters converters, bool invert) => invert
+      ? converters
+          .padHexString(Converters.invertHex(_imageHex!.join()).split(''))
+      : _imageHex!;
+
+  Data? imageData({
+    required bool flash,
+    required bool marquee,
+    required bool invert,
+    required int speed,
+  }) {
+    if (_imageHex == null) return null;
+    return Data(messages: [
+      Message(
+        text: _imageFrame(Converters(), invert),
+        flash: flash,
+        marquee: marquee,
+        speed: speedMap[speed] ?? Speed.one,
+        mode: modeValueMap[getAnimationIndex() ?? 0] ?? Mode.left,
+      )
+    ]);
+  }
+
   void playGif(List<List<List<bool>>> frames) {
+    _imageHex = null;
     _gifFrames = frames;
     _isGif = true;
     _animationIndex = 0;
@@ -360,18 +461,21 @@ class AnimationBadgeProvider extends ChangeNotifier {
       String message, Converters converters, bool isInverted) async {
     if (message.isNotEmpty) {
       clearGif();
+      _imageHex = null;
     } else if (_isGif) {
       return;
     }
     bool isSpecial = isSpecialAnimationSelected();
-    if (message.isEmpty && !isSpecial) {
+    if (message.isEmpty && !isSpecial && _imageHex == null) {
       stopAllAnimations();
       return;
     }
     if (_timer == null || !_timer!.isActive) {
       startTimer();
     }
-    List<String> hexString = await converters.messageTohex(message, isInverted);
+    List<String> hexString = message.isEmpty && !isSpecial && _imageHex != null
+        ? _imageFrame(converters, isInverted)
+        : await converters.messageTohex(message, isInverted);
     List<List<bool>> binaryArray = hexStringToBool(hexString.join());
     setNewGrid(binaryArray);
   }
@@ -386,8 +490,9 @@ class AnimationBadgeProvider extends ChangeNotifier {
     _currentAnimation.processAnimation(
         badgeHeight, badgeWidth, _animationIndex, newGrid, canvas);
 
+    final effectIndex = _animationIndex * _effectSpeed ~/ 4;
     for (var effect in _currentEffect) {
-      effect?.processEffect(_animationIndex, canvas, badgeHeight, badgeWidth);
+      effect?.processEffect(effectIndex, canvas, badgeHeight, badgeWidth);
     }
 
     _paintGrid = canvas;
@@ -444,6 +549,25 @@ class AnimationBadgeProvider extends ChangeNotifier {
       await transferEqualizerAnimation(badgeData, selectedSpeed, sink: sink);
     } else if (aniIndex == 21) {
       await transferCycleAnimation(badgeData, selectedSpeed, sink: sink);
+    } else if (_imageHex != null &&
+        inlineImageProvider.getController().text.isEmpty) {
+      transferResult = await badgeData.checkAndTransfer(
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        imageData(
+          flash: flash,
+          marquee: marquee,
+          invert: invert,
+          speed: selectedSpeed,
+        )!
+            .toJson(),
+        true,
+        context,
+      );
     } else {
       transferResult = await badgeData.checkAndTransfer(
         inlineImageProvider.getController().text,
@@ -650,20 +774,25 @@ class AnimationBadgeProvider extends ChangeNotifier {
     required int speed,
     required BadgeMessageProvider badgeData,
   }) async {
-    if (text.trim().isEmpty) return null;
+    final image = text.isEmpty
+        ? imageData(
+            flash: flash, marquee: marquee, invert: invert, speed: speed)
+        : null;
+    if (image == null && text.trim().isEmpty) return null;
 
     try {
-      final dataObj = await badgeData.generateData(
-        text,
-        flash,
-        marquee,
-        invert,
-        speedMap[speed],
-        _currentAnimation == LeftAnimation()
-            ? Mode.left
-            : modeValueMap[getAnimationIndex() ?? 0],
-        null,
-      );
+      final dataObj = image ??
+          await badgeData.generateData(
+            text,
+            flash,
+            marquee,
+            invert,
+            speedMap[speed],
+            _currentAnimation == LeftAnimation()
+                ? Mode.left
+                : modeValueMap[getAnimationIndex() ?? 0],
+            null,
+          );
 
       final transferManager = DataTransferManager(dataObj);
 

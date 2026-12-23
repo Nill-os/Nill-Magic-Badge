@@ -1,8 +1,6 @@
 import 'package:badgemagic/constants.dart';
 import 'package:badgemagic/others/localization_service.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
-import 'dart:io';
 import 'package:get_it/get_it.dart';
 
 class BMDrawer extends StatefulWidget {
@@ -33,23 +31,53 @@ class _BMDrawerState extends State<BMDrawer> {
   Widget build(BuildContext context) {
     final l10n = GetIt.instance.get<LocalizationService>().l10n;
     return Drawer(
-      backgroundColor: drawerHeaderTitle,
+      backgroundColor: const Color(0xFA0E141E),
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
           AspectRatio(
             aspectRatio: 16 / 9,
             child: DrawerHeader(
-              decoration: BoxDecoration(
-                color: colorPrimary,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF0A1628),
+                    Color(0xFF04070C),
+                  ],
+                ),
+                border: Border(
+                  bottom: BorderSide(color: colorGlassBorder),
+                ),
               ),
               child: Center(
-                child: Text(
-                  l10n.appTitle,
-                  style: const TextStyle(
-                      color: drawerHeaderTitle,
-                      fontSize: 25,
-                      fontWeight: FontWeight.bold),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ShaderMask(
+                      shaderCallback: (bounds) => const LinearGradient(
+                        colors: [colorPrimary, colorPurple, colorPink],
+                      ).createShader(bounds),
+                      child: Text(
+                        l10n.appTitle,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 25,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'LED Badge Designer',
+                      style: TextStyle(
+                        color: colorTextMuted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -61,89 +89,25 @@ class _BMDrawerState extends State<BMDrawer> {
             routeName: '/',
           ),
           Semantics(
-            label: 'Draw Clipart',
-            child: _buildListTile(
-              index: 1,
-              assetIcon: "assets/icons/signature.png",
-              title: l10n.drawClipart,
-              routeName: '/drawBadge',
-            ),
-          ),
-          Semantics(
             label: 'Saved Badges',
             child: _buildListTile(
-              index: 2,
+              index: 1,
               assetIcon: "assets/icons/r_save.png",
               title: l10n.savedBadges,
               routeName: '/savedBadge',
             ),
           ),
           _buildListTile(
-            index: 3,
+            index: 2,
             assetIcon: "assets/icons/r_save.png",
             title: l10n.savedCliparts,
             routeName: '/savedClipart',
           ),
           _buildListTile(
-            index: 4,
+            index: 3,
             assetIcon: "assets/icons/setting.png",
             title: l10n.settings,
             routeName: '/settings',
-          ),
-          _buildListTile(
-            index: 5,
-            assetIcon: "assets/icons/r_team.png",
-            title: l10n.aboutUs,
-            routeName: '/aboutUs',
-          ),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10),
-            child: Text(
-              l10n.other,
-              style: const TextStyle(
-                color: colorTextMuted,
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-              ),
-            ),
-          ),
-          _buildListTile(
-            index: 6,
-            assetIcon: "assets/icons/r_price.png",
-            title: l10n.buyBadge,
-            routeName: '/buyBadge',
-            externalLink: 'https://badgemagic.fossasia.org/shop/',
-          ),
-          _buildListTile(
-            index: 7,
-            icon: Icons.share,
-            title: l10n.shareApp,
-            routeName: '/share',
-            shareText: l10n.shareAppText,
-          ),
-          _buildListTile(
-            index: 8,
-            icon: Icons.star,
-            title: l10n.rateUs,
-            routeName: '/rateUs',
-            externalLink: Platform.isIOS
-                ? 'https://apps.apple.com/us/app/badge-magic/id6740176888?action=write-review'
-                : 'https://play.google.com/store/apps/details?id=org.fossasia.badgemagic',
-          ),
-          _buildListTile(
-            index: 9,
-            assetIcon: "assets/icons/r_virus.png",
-            title: l10n.feedbackBugReports,
-            routeName: '/feedback',
-            externalLink: 'https://github.com/fossasia/badgemagic-app/issues',
-          ),
-          _buildListTile(
-            index: 10,
-            assetIcon: "assets/icons/r_insurance.png",
-            title: l10n.privacyPolicy,
-            routeName: '/privacyPolicy',
-            externalLink: 'https://badgemagic.fossasia.org/privacy/',
           ),
         ],
       ),
@@ -156,53 +120,46 @@ class _BMDrawerState extends State<BMDrawer> {
     String? assetIcon,
     required dynamic title,
     required String routeName,
-    String? externalLink,
-    String? shareText,
   }) {
+    final isSelected = currentIndex == index;
     return ListTile(
       dense: true,
       leading: icon != null
           ? Icon(
               icon,
-              color: currentIndex == index ? colorAccent : colorOnSurface,
+              color: isSelected ? colorPrimary : colorTextMuted,
             )
           : Image.asset(
               assetIcon!,
               height: 18,
-              color: currentIndex == index ? colorAccent : colorOnSurface,
+              color: isSelected ? colorPrimary : colorTextMuted,
             ),
       title: title is String
           ? Text(
               title,
               style: TextStyle(
-                color: currentIndex == index ? colorAccent : colorOnSurface,
-                fontWeight: FontWeight.bold,
+                color: isSelected ? colorPrimary : colorOnSurface,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 fontSize: 14,
               ),
             )
           : title,
-      selected: currentIndex == index,
-      selectedTileColor: dividerColor,
+      selected: isSelected,
+      selectedTileColor: colorPrimary.withAlpha(15),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
       onTap: () {
         updateSelectedIndex(index);
-
         Navigator.pop(context);
-
-        if (externalLink != null) {
-          openUrl(externalLink);
-        } else if (shareText != null) {
-          SharePlus.instance.share(ShareParams(text: shareText));
-        } else {
-          if (ModalRoute.of(context)?.settings.name == routeName) {
-            return;
-          } else {
-            Navigator.pushNamedAndRemoveUntil(
-              context,
-              routeName,
-              (route) => route.isFirst,
-            );
-          }
+        if (ModalRoute.of(context)?.settings.name == routeName) {
+          return;
         }
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          routeName,
+          (route) => route.isFirst,
+        );
       },
     );
   }
