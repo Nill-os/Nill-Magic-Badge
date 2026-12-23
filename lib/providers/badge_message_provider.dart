@@ -168,15 +168,15 @@ class BadgeMessageProvider {
     }
 
     if (Platform.isAndroid) {
-      PermissionStatus connectStatus = await Permission.bluetoothConnect.status;
+      final statuses = await [
+        Permission.bluetoothScan,
+        Permission.bluetoothConnect,
+      ].request();
 
-      if (!connectStatus.isGranted) {
-        connectStatus = await Permission.bluetoothConnect.request();
-
-        if (!connectStatus.isGranted) {
-          bleDialogController.update(BleDialogStatus.error, l10n.turnBLEOn);
-          return null;
-        }
+      if (statuses[Permission.bluetoothScan]?.isGranted != true ||
+          statuses[Permission.bluetoothConnect]?.isGranted != true) {
+        bleDialogController.update(BleDialogStatus.error, l10n.turnBLEOn);
+        return null;
       }
     }
 

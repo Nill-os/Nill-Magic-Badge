@@ -74,6 +74,8 @@ class SavedClipartListView extends StatelessWidget {
                       );
                     } else if (snapshot.hasData && snapshot.data != null) {
                       return Image.memory(
+                        color: colorOnSurface,
+                        colorBlendMode: BlendMode.srcIn,
                         snapshot.data!,
                         scale: 0.5,
                       );
@@ -108,7 +110,7 @@ class SavedClipartListView extends StatelessWidget {
                   ),
                   IconButton(
                     style: IconButton.styleFrom(
-                      backgroundColor: colorSurfaceSubtle,
+                      backgroundColor: colorGlass,
                       foregroundColor: colorNeutralDark,
                       padding: EdgeInsets.all(8.dg),
                     ),

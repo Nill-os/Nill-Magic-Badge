@@ -446,7 +446,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                   title: l10n.enableBadheStreaming,
                   subtitle: l10n.enableBadheStreamingWarning,
                   icon: Icons.sensors,
-                  activeColor: colorAccent,
+                  activeColor: colorPrimary,
                   value: _isStreamingEnabled,
                   onChanged: (bool value) {
                     setState(() {
@@ -459,7 +459,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                   title: l10n.enableUsbTransfers,
                   subtitle: l10n.usbTransferDescription,
                   icon: Icons.usb,
-                  activeColor: colorAccent,
+                  activeColor: colorPrimary,
                   value: _isUsbTransferEnabled,
                   onChanged: (bool value) {
                     setState(() {
@@ -557,8 +557,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                       margin: const EdgeInsets.symmetric(vertical: 4),
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color:
-                              isSelected ? colorPrimary : Colors.grey.shade300,
+                          color: isSelected ? colorPrimary : colorBorder,
                           width: isSelected ? 2 : 1,
                         ),
                         borderRadius: BorderRadius.circular(AppRadius.medium),
@@ -684,7 +683,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                         onPressed:
                             _isCheckingUpdate ? null : _handleManualUpdateCheck,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
+                          backgroundColor: colorGlass,
                           foregroundColor: indicatorColor,
                           elevation: 0,
                         ),
@@ -704,8 +703,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 12),
                     Text(
                       _updateStatusMessage!,
-                      style:
-                          TextStyle(color: Colors.grey.shade700, fontSize: 14),
+                      style: TextStyle(color: colorTextMuted, fontSize: 14),
                     ),
                   ],
                   if (_availableUpdate != null) ...[
@@ -713,8 +711,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.red.shade50,
-                        border: Border.all(color: Colors.red.shade200),
+                        color: colorGlass,
+                        border: Border.all(color: colorGlassBorder),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Column(
@@ -751,7 +749,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                               Text(
                                 _flashStatusText,
                                 style: TextStyle(
-                                    fontSize: 12, color: Colors.grey.shade700),
+                                    fontSize: 12, color: colorTextMuted),
                               ),
                             ] else ...[
                               LinearProgressIndicator(
@@ -764,7 +762,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                                 l10n.flashingFirmwareProgress(
                                     (_flashProgress * 100).toStringAsFixed(0)),
                                 style: TextStyle(
-                                    fontSize: 12, color: Colors.grey.shade700),
+                                    fontSize: 12, color: colorTextMuted),
                               ),
                             ],
                           ] else ...[

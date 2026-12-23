@@ -23,50 +23,33 @@ class DrawShapeOptionsBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = GetIt.instance.get<LocalizationService>().l10n;
+    final shapes = [
+      (DrawShape.freehand, Icons.gesture, l10n.free),
+      (DrawShape.line, Icons.show_chart, 'Line'),
+      (DrawShape.square, Icons.crop_square, l10n.square),
+      (DrawShape.rectangle, Icons.rectangle_outlined, l10n.rectangle),
+      (DrawShape.circle, Icons.circle_outlined, l10n.circle),
+      (DrawShape.triangle, Icons.change_history, l10n.triangle),
+      (DrawShape.fill, Icons.format_color_fill, 'Fill'),
+    ];
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 4.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          Expanded(
-            child: Semantics(
-              label: l10n.free,
-              child: _shapeCard(DrawShape.freehand, Icons.gesture, l10n.free),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Semantics(
-              label: l10n.square,
-              child:
-                  _shapeCard(DrawShape.square, Icons.crop_square, l10n.square),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Semantics(
-              label: l10n.rectangle,
-              child: _shapeCard(DrawShape.rectangle, Icons.rectangle_outlined,
-                  l10n.rectangle),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Semantics(
-              label: l10n.circle,
-              child: _shapeCard(
-                  DrawShape.circle, Icons.circle_outlined, l10n.circle),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Semantics(
-              label: l10n.triangle,
-              child: _shapeCard(
-                  DrawShape.triangle, Icons.change_history, l10n.triangle),
-            ),
-          ),
-        ],
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: shapes.map((s) {
+            return Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4.w),
+              child: SizedBox(
+                width: 64.w,
+                child: Semantics(
+                  label: s.$3,
+                  child: _shapeCard(s.$1, s.$2, s.$3),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
       ),
     );
   }

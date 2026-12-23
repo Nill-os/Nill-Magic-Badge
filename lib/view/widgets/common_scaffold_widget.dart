@@ -1,6 +1,7 @@
 import 'package:badgemagic/constants.dart';
 import 'package:badgemagic/others/localization_service.dart';
 import 'package:badgemagic/providers/animation_badge_provider.dart';
+import 'package:badgemagic/theme/glass.dart';
 import 'package:badgemagic/view/widgets/navigation_drawer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -32,24 +33,39 @@ class CommonScaffold extends StatelessWidget {
     final l10n = GetIt.instance.get<LocalizationService>().l10n;
     return Scaffold(
       key: scaffoldKey,
-      backgroundColor: colorSurface,
+      backgroundColor: colorTransparent,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         leading: Builder(builder: (context) {
           return IconButton(
             onPressed: () {
               Scaffold.of(context).openDrawer();
             },
-            icon: const Icon(
-              Icons.menu,
-              color: colorOnPrimary,
-            ),
+            icon: const Icon(Icons.menu, color: colorOnSurface),
           );
         }),
-        backgroundColor: colorPrimary,
+        backgroundColor: colorGlass,
+        surfaceTintColor: colorTransparent,
+        elevation: 0,
         title: Text(
           title,
-          style: const TextStyle(color: colorOnPrimary),
+          style: const TextStyle(
+            color: colorPrimary,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+          ),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(2),
+          child: Container(
+            height: 1,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [colorPrimary, colorPurple, colorPink],
+              ),
+            ),
+          ),
         ),
         actions: [
           Consumer<AnimationBadgeProvider>(
@@ -57,37 +73,38 @@ class CommonScaffold extends StatelessWidget {
               if (!animProvider.isNgConnected) return const SizedBox.shrink();
               return Padding(
                 padding: EdgeInsets.only(right: 12.w),
-                child: Center(
-                  child: Container(
-                    padding: EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(color: Colors.greenAccent, width: 1.5),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 8.w,
-                          height: 8.w,
-                          decoration: const BoxDecoration(
-                            color: Colors.greenAccent,
-                            shape: BoxShape.circle,
-                          ),
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: colorSuccess.withAlpha(25),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: colorSuccess.withAlpha(100), width: 1),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6.w,
+                        height: 6.w,
+                        decoration: BoxDecoration(
+                          color: colorSuccess,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(color: colorSuccess.withAlpha(120), blurRadius: 6),
+                          ],
                         ),
-                        SizedBox(width: 6.w),
-                        Text(
-                          l10n.connected,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
-                          ),
+                      ),
+                      SizedBox(width: 6.w),
+                      Text(
+                        l10n.connected,
+                        style: TextStyle(
+                          color: colorSuccess,
+                          fontSize: 10.sp,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -96,10 +113,8 @@ class CommonScaffold extends StatelessWidget {
           if (actions != null) ...actions!,
         ],
       ),
-      drawer: BMDrawer(
-        selectedIndex: index,
-      ),
-      body: body,
+      drawer: BMDrawer(selectedIndex: index),
+      body: AuroraBackground(child: body),
       bottomNavigationBar: bottomNavigationBar,
     );
   }

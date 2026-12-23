@@ -10,6 +10,7 @@ import 'package:flutter/material.dart' as flutter_material;
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get_it/get_it.dart';
+import 'package:badgemagic/providers/text_size_provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -156,7 +157,12 @@ class BadgeTextInputField extends StatelessWidget {
     'Z': 8,
   };
 
-  static int _getCharWidth(String char) => _charLedWidths[char] ?? 8;
+  static int _getCharWidth(String char) =>
+      (_charLedWidths[char] ?? 8) +
+      (GetIt.instance.isRegistered<TextSizeProvider>() &&
+              GetIt.instance<TextSizeProvider>().widthScale > 7
+          ? 1
+          : 0);
 
   static final RegExp _emojiRegex = RegExp(
     r'(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\udc00-\udfff]|\ud83d[\udc00-\udfff]|\ud83e[\udc00-\udfff]|[\uFE00-\uFE0F])',
@@ -171,9 +177,9 @@ class BadgeTextInputField extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 8.h),
       child: flutter_material.Material(
-        color: drawerHeaderTitle,
-        borderRadius: BorderRadius.circular(AppRadius.medium.r),
-        elevation: 4,
+        color: colorGlass,
+        borderRadius: BorderRadius.circular(12),
+        elevation: 0,
         child: ExtendedTextField(
           inputFormatters: [
             TextInputFormatter.withFunction((oldValue, newValue) {
@@ -258,14 +264,21 @@ class BadgeTextInputField extends StatelessWidget {
           ),
           style: Provider.of<FontProvider>(context).selectedFont != null
               ? _getFontStyle(Provider.of<FontProvider>(context).selectedFont!)
-                  .copyWith(fontSize: 14)
-              : const TextStyle(fontSize: 14),
+                  .copyWith(fontSize: 14, color: Colors.white)
+              : const TextStyle(fontSize: 14, color: Colors.white),
           decoration: flutter_material.InputDecoration(
+            filled: true,
+            fillColor: colorGlass,
             border: flutter_material.OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.medium.r),
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const flutter_material.BorderSide(color: colorGlassBorder),
+            ),
+            enabledBorder: flutter_material.OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const flutter_material.BorderSide(color: colorGlassBorder),
             ),
             focusedBorder: flutter_material.OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.medium.r),
+              borderRadius: BorderRadius.circular(12),
               borderSide: flutter_material.BorderSide(color: colorPrimary),
             ),
             contentPadding: EdgeInsets.symmetric(

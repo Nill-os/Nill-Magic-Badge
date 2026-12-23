@@ -76,6 +76,15 @@ class _BMBadgeState extends State<BMBadge> {
 
   void _handlePanStart(DragStartDetails details) {
     dragStart = _getLocalPosition(details.globalPosition);
+
+    if (drawProvider.selectedShape == DrawShape.fill && dragStart != null) {
+      final gridPos = _localToGrid(dragStart!);
+      drawProvider.floodFill(
+          gridPos.x, gridPos.y, drawProvider.getIsDrawing());
+      dragStart = null;
+      return;
+    }
+
     drawProvider.pushToUndoStack();
 
     if (drawProvider.selectedShape == DrawShape.freehand && dragStart != null) {
@@ -118,6 +127,11 @@ class _BMBadgeState extends State<BMBadge> {
         int height = (end.x - start.x).abs();
         _drawTriangle(start.x, start.y, height, preview: true);
         break;
+      case DrawShape.line:
+        _drawLine(start.x, start.y, end.x, end.y, preview: true);
+        break;
+      case DrawShape.fill:
+        break;
     }
 
     if (shape != DrawShape.freehand) {
@@ -126,7 +140,8 @@ class _BMBadgeState extends State<BMBadge> {
   }
 
   void _handlePanEnd(DragEndDetails details) {
-    if (drawProvider.selectedShape != DrawShape.freehand) {
+    if (drawProvider.selectedShape != DrawShape.freehand &&
+        drawProvider.selectedShape != DrawShape.fill) {
       drawProvider.commitGridUpdate();
     }
     dragStart = null;

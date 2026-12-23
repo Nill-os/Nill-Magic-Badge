@@ -2,62 +2,38 @@ import 'package:badgemagic/others/converters.dart';
 import 'package:badgemagic/badge_effect/badge_effect_abstract.dart';
 import 'package:badgemagic/badge_effect/invert_led_effect.dart';
 import 'package:badgemagic/constants.dart';
-import 'package:badgemagic/others/localization_service.dart';
-import 'package:get_it/get_it.dart';
 import 'package:badgemagic/providers/animation_badge_provider.dart';
 import 'package:badgemagic/providers/inline_image_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
-class EffectContainer extends StatefulWidget {
+class EffectContainer extends StatelessWidget {
   final String effect;
   final String effectName;
   final int index;
+  final IconData? icon;
 
-  const EffectContainer(
-      {super.key,
-      required this.effect,
-      required this.effectName,
-      required this.index});
-
-  @override
-  State<EffectContainer> createState() => _EffectContainerState();
-}
-
-class _EffectContainerState extends State<EffectContainer> {
-  BadgeEffect? badgeEffect;
-
-  @override
-  void initState() {
-    super.initState();
-    badgeEffect = effectMap[widget.index];
-  }
-
-  String _getLocalizedEffectName(String name, BuildContext context) {
-    final l10n = GetIt.instance.get<LocalizationService>().l10n;
-    switch (name) {
-      case 'Invert':
-        return l10n.invertEffect;
-      case 'Effect':
-        return l10n.flashEffect;
-      case 'Marquee':
-        return l10n.marqueeEffect;
-      default:
-        return name;
-    }
-  }
+  const EffectContainer({
+    super.key,
+    required this.effect,
+    required this.effectName,
+    required this.index,
+    this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
-    InlineImageProvider imageProvider =
+    final imageProvider =
         Provider.of<InlineImageProvider>(context, listen: false);
-    AnimationBadgeProvider effectCardState =
+    final effectCardState =
         Provider.of<AnimationBadgeProvider>(context);
+    final badgeEffect = effectMap[index];
+    final isActive = effectCardState.isEffectActive(badgeEffect);
 
     return Container(
-      margin: EdgeInsets.all(5.w),
-      height: 90.h,
+      margin: EdgeInsets.all(4.w),
+      height: 75.h,
       child: GestureDetector(
         onTap: () {
           effectCardState.isEffectActive(badgeEffect)
@@ -69,36 +45,27 @@ class _EffectContainerState extends State<EffectContainer> {
             effectCardState.isEffectActive(InvertLEDEffect()),
           );
         },
-        child: Card(
-          surfaceTintColor: colorSurface,
-          color: effectCardState.isEffectActive(badgeEffect)
-              ? colorAccent
-              : drawerHeaderTitle,
-          elevation: 5,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: isActive ? colorPrimary.withAlpha(25) : colorGlass,
+            border: Border.all(
+              color: isActive ? colorPrimary : colorGlassBorder,
+              width: isActive ? 1.5 : 1,
+            ),
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Flexible(
-                child: Image.asset(
-                  widget.effect,
-                  fit: BoxFit.contain,
-                  color: effectCardState.isEffectActive(badgeEffect)
-                      ? colorOnPrimary
-                      : null,
-                  colorBlendMode: effectCardState.isEffectActive(badgeEffect)
-                      ? BlendMode.srcIn
-                      : null,
-                ),
-              ),
+              Flexible(child: _buildIcon(effectCardState, badgeEffect)),
               Padding(
-                padding: EdgeInsets.only(bottom: 6.h),
+                padding: EdgeInsets.only(bottom: 4.h),
                 child: Text(
-                  _getLocalizedEffectName(widget.effectName, context),
+                  effectName,
                   style: TextStyle(
-                    fontSize: 10.sp,
-                    color: effectCardState.isEffectActive(badgeEffect)
-                        ? colorOnPrimary
-                        : colorOnSurface,
+                    fontSize: 9.sp,
+                    color: isActive ? colorPrimary : colorTextMuted,
+                    fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
                   ),
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
@@ -109,5 +76,22 @@ class _EffectContainerState extends State<EffectContainer> {
         ),
       ),
     );
+  }
+
+  Widget _buildIcon(AnimationBadgeProvider state, BadgeEffect? badgeEffect) {
+    final isActive = state.isEffectActive(badgeEffect);
+    final color = isActive ? colorPrimary : colorTextMuted;
+    if (icon != null) {
+      return Icon(icon, size: 28, color: color);
+    }
+    if (effect.isNotEmpty) {
+      return Image.asset(
+        effect,
+        fit: BoxFit.contain,
+        color: color,
+        colorBlendMode: BlendMode.srcIn,
+      );
+    }
+    return Icon(Icons.auto_fix_high, size: 28, color: color);
   }
 }

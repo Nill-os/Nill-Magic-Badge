@@ -11,49 +11,66 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
-class EffectTab extends StatefulWidget {
-  const EffectTab({
-    super.key,
-  });
-
-  @override
-  State<EffectTab> createState() => _EffectsTabState();
-}
-
-class _EffectsTabState extends State<EffectTab> {
-  @override
-  void initState() {
-    super.initState();
-  }
+class EffectTab extends StatelessWidget {
+  const EffectTab({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final l10n = GetIt.instance.get<LocalizationService>().l10n;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: EffectContainer(
-            effect: effInvert,
-            effectName: l10n.invertEffect,
-            index: 0,
+    final entries = effectMap.entries.toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          Consumer<AnimationBadgeProvider>(
+            builder: (context, provider, _) => Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+              child: Row(
+                children: [
+                  Text('Speed', style: TextStyle(color: colorTextMuted, fontSize: 11.sp)),
+                  SizedBox(width: 4.w),
+                  Text('${provider.effectSpeed}',
+                      style: TextStyle(color: colorPrimary, fontSize: 13.sp, fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: SliderTheme(
+                      data: SliderThemeData(
+                        activeTrackColor: colorPrimary,
+                        inactiveTrackColor: colorBorder,
+                        thumbColor: colorPrimary,
+                        overlayColor: colorPrimary.withAlpha(40),
+                        trackHeight: 3,
+                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                      ),
+                      child: Slider(
+                        min: 1,
+                        max: 8,
+                        divisions: 7,
+                        value: provider.effectSpeed.toDouble(),
+                        onChanged: (v) => provider.setEffectSpeed(v.round()),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-        Expanded(
-          child: EffectContainer(
-            effect: effFlash,
-            effectName: l10n.flashEffect,
-            index: 1,
-          ),
-        ),
-        Expanded(
-          child: EffectContainer(
-            effect: effMarque,
-            effectName: l10n.marqueeEffect,
-            index: 2,
-          ),
-        ),
-      ],
+          for (int r = 0; r < entries.length; r += 3)
+            Row(
+              children: [
+                for (int c = r; c < min(r + 3, entries.length); c++)
+                  Expanded(
+                    child: EffectContainer(
+                      effect: '',
+                      effectName: effectNames[entries[c].key] ?? 'Effect',
+                      index: entries[c].key,
+                      icon: effectIcons[entries[c].key],
+                    ),
+                  ),
+                for (int pad = 0; pad < r + 3 - min(r + 3, entries.length); pad++)
+                  const Expanded(child: SizedBox()),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }
@@ -82,10 +99,15 @@ class GifAniContainer extends StatelessWidget {
           height: 65.h,
           child: GestureDetector(
             onTap: onTap,
-            child: Card(
-              surfaceTintColor: colorSurface,
-              color: isSelected ? colorPrimaryDark : drawerHeaderTitle,
-              elevation: 5,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: isSelected ? colorPrimary.withAlpha(25) : colorGlass,
+                border: Border.all(
+                  color: isSelected ? colorPrimary : colorGlassBorder,
+                  width: isSelected ? 1.5 : 1,
+                ),
+              ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -93,9 +115,7 @@ class GifAniContainer extends StatelessWidget {
                     child: Icon(
                       gifPreviewIcons[assetPath] ?? Icons.gif,
                       size: 36,
-                      color: isSelected
-                          ? colorOnPrimary
-                          : const Color.fromARGB(255, 117, 117, 117),
+                      color: isSelected ? colorPrimary : colorTextMuted,
                     ),
                   ),
                   Padding(
@@ -104,7 +124,8 @@ class GifAniContainer extends StatelessWidget {
                       label,
                       style: TextStyle(
                         fontSize: 9.sp,
-                        color: isSelected ? colorOnPrimary : colorOnSurface,
+                        color: isSelected ? colorPrimary : colorTextMuted,
+                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                       ),
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,

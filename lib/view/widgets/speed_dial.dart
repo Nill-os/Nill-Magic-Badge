@@ -60,7 +60,7 @@ class RadialDialPainter extends CustomPainter {
     );
 
     final progressPaint = Paint()
-      ..color = colorPrimaryDark
+      ..color = colorPrimary
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.square
       ..strokeWidth = 9.w;
@@ -263,7 +263,7 @@ class _RadialDialState extends State<RadialDial> {
                 painter: RadialDialPainter(
                   value: outerValueProvider.getOuterValue().toDouble(),
                   max: maxValue,
-                  color: colorPrimaryDark,
+                  color: colorPrimary,
                 ),
                 child: SizedBox(
                   width: 200.w,
@@ -281,7 +281,7 @@ class _RadialDialState extends State<RadialDial> {
                 painter: InnerPointerPainter(
                   value: outerValueProvider.getOuterValue().toDouble(),
                   max: maxValue,
-                  color: colorPrimaryDark,
+                  color: colorPrimary,
                 ),
                 child: SizedBox(
                   width: 140.w,
@@ -294,7 +294,7 @@ class _RadialDialState extends State<RadialDial> {
                   style: TextStyle(
                     fontSize: 50.sp,
                     fontWeight: FontWeight.w600,
-                    color: const Color.fromRGBO(113, 113, 113, 1),
+                    color: colorTextMuted,
                   ),
                 ),
               ),

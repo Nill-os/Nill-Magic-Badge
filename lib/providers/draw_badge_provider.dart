@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:badgemagic/badge_animation/ani_left.dart';
 import 'package:badgemagic/badge_animation/animation_abstract.dart';
 
-enum DrawShape { freehand, square, rectangle, circle, triangle }
+enum DrawShape { freehand, line, square, rectangle, circle, triangle, fill }
 
 class DrawBadgeProvider extends ChangeNotifier {
   final int rows = 11;
@@ -130,6 +130,48 @@ class DrawBadgeProvider extends ChangeNotifier {
       _drawViewGrid = _redoStack.removeLast();
       notifyListeners();
     }
+  }
+
+  void drawLine(int r0, int c0, int r1, int c1, bool value,
+      {bool preview = false}) {
+    int dr = (r1 - r0).abs();
+    int dc = (c1 - c0).abs();
+    int sr = r0 < r1 ? 1 : -1;
+    int sc = c0 < c1 ? 1 : -1;
+    int err = dr - dc;
+    int r = r0, c = c0;
+    while (true) {
+      setCell(r, c, value, preview: preview);
+      if (r == r1 && c == c1) break;
+      int e2 = 2 * err;
+      if (e2 > -dc) {
+        err -= dc;
+        r += sr;
+      }
+      if (e2 < dr) {
+        err += dr;
+        c += sc;
+      }
+    }
+  }
+
+  void floodFill(int row, int col, bool fillValue) {
+    if (row < 0 || row >= rows || col < 0 || col >= cols) return;
+    bool target = _drawViewGrid[row][col];
+    if (target == fillValue) return;
+    _pushToUndoStack();
+    final queue = <(int, int)>[(row, col)];
+    while (queue.isNotEmpty) {
+      final (r, c) = queue.removeLast();
+      if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
+      if (_drawViewGrid[r][c] != target) continue;
+      _drawViewGrid[r][c] = fillValue;
+      queue.add((r - 1, c));
+      queue.add((r + 1, c));
+      queue.add((r, c - 1));
+      queue.add((r, c + 1));
+    }
+    notifyListeners();
   }
 
   List<List<bool>> _copyGrid(List<List<bool>> grid) {

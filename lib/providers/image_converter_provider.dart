@@ -1,3 +1,4 @@
+import 'package:badgemagic/others/converters.dart';
 import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
@@ -37,9 +38,16 @@ class ImageToBadgeConverter {
         img.Pixel pixel = resizedImage.getPixel(x, y);
         double luminance =
             (0.299 * pixel.r) + (0.587 * pixel.g) + (0.114 * pixel.b);
-        grid[y][x] = luminance < threshold;
+        final opacity =
+            resizedImage.hasAlpha ? pixel.a / pixel.maxChannelValue : 1;
+        grid[y][x] = luminance * opacity + 255 * (1 - opacity) < threshold;
       }
     }
     return grid;
   }
 }
+
+List<String> imageGridToHex(List<List<bool>> grid) =>
+    Converters.convertBitmapToLEDHex([
+      for (final row in grid) [for (final lit in row) lit ? 1 : 0],
+    ], false);
