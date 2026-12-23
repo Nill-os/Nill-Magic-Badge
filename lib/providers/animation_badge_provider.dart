@@ -358,10 +358,14 @@ class AnimationBadgeProvider extends ChangeNotifier {
         if (_animationIndex == 0 && hold > 0) _holdCounter = hold * 5;
       } else {
         _animationIndex++;
-        final gridWidth = getNewGrid()[0].length;
-        final cycleLen = gridWidth + _paintGrid[0].length;
-        if (hold > 0 && _animationIndex > 0 && _animationIndex % cycleLen == 0) {
-          _holdCounter = hold * 5;
+        if (hold > 0 && _currentAnimation is! FixedAnimation) {
+          final badgeWidth = _paintGrid[0].length;
+          final gridWidth = getNewGrid()[0].length;
+          final cycleLen = gridWidth + badgeWidth;
+          final holdPoint = (badgeWidth + gridWidth ~/ 2).clamp(0, cycleLen - 1);
+          if (_animationIndex % cycleLen == holdPoint) {
+            _holdCounter = hold * 5;
+          }
         }
       }
     });
