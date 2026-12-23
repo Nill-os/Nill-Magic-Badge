@@ -162,6 +162,7 @@ class AnimationBadgeProvider extends ChangeNotifier {
   Timer? _timer;
   int _effectSpeed = 4;
   BadgeSettingsProvider? badgeSettings;
+  int _holdCounter = 0;
 
   int get effectSpeed => _effectSpeed;
 
@@ -342,13 +343,26 @@ class AnimationBadgeProvider extends ChangeNotifier {
   void startTimer() {
     _timer =
         Timer.periodic(Duration(microseconds: _animationSpeed), (Timer timer) {
+      final hold = badgeSettings?.holdFrames ?? 0;
+      if (hold > 0 && _holdCounter > 0) {
+        _holdCounter--;
+        return;
+      }
+
       renderGrid(getNewGrid());
+
       if (_currentAnimation is CupidAnimation) {
         int frameLimit =
             CupidAnimation.frameCount(_paintGrid[0].length, _paintGrid.length);
         _animationIndex = (_animationIndex + 1) % frameLimit;
+        if (_animationIndex == 0 && hold > 0) _holdCounter = hold * 5;
       } else {
         _animationIndex++;
+        final gridWidth = getNewGrid()[0].length;
+        final cycleLen = gridWidth + _paintGrid[0].length;
+        if (hold > 0 && _animationIndex > 0 && _animationIndex % cycleLen == 0) {
+          _holdCounter = hold * 5;
+        }
       }
     });
   }

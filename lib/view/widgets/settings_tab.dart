@@ -51,6 +51,17 @@ class SettingsTab extends StatelessWidget {
                 onChanged: (v) => context.read<AnimationBadgeProvider>().setEffectSpeed(v),
               ),
             ),
+            Selector<BadgeSettingsProvider, int>(
+              selector: (_, p) => p.holdFrames,
+              builder: (context, hold, _) => _CompactSlider(
+                label: 'HLD',
+                value: hold,
+                min: 0,
+                max: 8,
+                divisions: 8,
+                onChanged: (v) => context.read<BadgeSettingsProvider>().setHoldFrames(v),
+              ),
+            ),
             ListenableBuilder(
               listenable: context.read<TextSizeProvider>(),
               builder: (context, _) {

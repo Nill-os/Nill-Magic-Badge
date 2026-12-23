@@ -5,11 +5,13 @@ class BadgeSettingsProvider extends ChangeNotifier {
   bool _centerVertical = false;
   bool _mirrorHorizontal = false;
   bool _bold = false;
+  int _holdFrames = 0;
 
   bool get centerHorizontal => _centerHorizontal;
   bool get centerVertical => _centerVertical;
   bool get mirrorHorizontal => _mirrorHorizontal;
   bool get bold => _bold;
+  int get holdFrames => _holdFrames;
 
   void setCenterHorizontal(bool v) {
     if (v == _centerHorizontal) return;
@@ -32,6 +34,13 @@ class BadgeSettingsProvider extends ChangeNotifier {
   void setBold(bool v) {
     if (v == _bold) return;
     _bold = v;
+    notifyListeners();
+  }
+
+  void setHoldFrames(int v) {
+    final clamped = v.clamp(0, 40);
+    if (clamped == _holdFrames) return;
+    _holdFrames = clamped;
     notifyListeners();
   }
 
@@ -63,15 +72,17 @@ class BadgeSettingsProvider extends ChangeNotifier {
       }
       if (maxRow >= 0) {
         final contentHeight = maxRow - minRow + 1;
-        final offset = (rows - contentHeight) ~/ 2 - minRow;
-        if (offset != 0) {
-          final copy = List.generate(rows, (r) => List.generate(cols, (c) {
-            final src = r - offset;
-            return src >= 0 && src < rows ? canvas[src][c] : false;
-          }));
-          for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-              canvas[r][c] = copy[r][c];
+        if (contentHeight < rows) {
+          final offset = (rows - contentHeight) ~/ 2 - minRow;
+          if (offset != 0) {
+            final copy = List.generate(rows, (r) => List.generate(cols, (c) {
+              final src = r - offset;
+              return src >= 0 && src < rows ? canvas[src][c] : false;
+            }));
+            for (int r = 0; r < rows; r++) {
+              for (int c = 0; c < cols; c++) {
+                canvas[r][c] = copy[r][c];
+              }
             }
           }
         }
@@ -90,15 +101,17 @@ class BadgeSettingsProvider extends ChangeNotifier {
       }
       if (maxCol >= 0) {
         final contentWidth = maxCol - minCol + 1;
-        final offset = (cols - contentWidth) ~/ 2 - minCol;
-        if (offset != 0) {
-          final copy = List.generate(rows, (r) => List.generate(cols, (c) {
-            final src = c - offset;
-            return src >= 0 && src < cols ? canvas[r][src] : false;
-          }));
-          for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-              canvas[r][c] = copy[r][c];
+        if (contentWidth < cols) {
+          final offset = (cols - contentWidth) ~/ 2 - minCol;
+          if (offset != 0) {
+            final copy = List.generate(rows, (r) => List.generate(cols, (c) {
+              final src = c - offset;
+              return src >= 0 && src < cols ? canvas[r][src] : false;
+            }));
+            for (int r = 0; r < rows; r++) {
+              for (int c = 0; c < cols; c++) {
+                canvas[r][c] = copy[r][c];
+              }
             }
           }
         }
