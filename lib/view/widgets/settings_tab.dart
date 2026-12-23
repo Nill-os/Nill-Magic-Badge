@@ -1,5 +1,6 @@
 import 'package:badgemagic/constants.dart';
 import 'package:badgemagic/providers/animation_badge_provider.dart';
+import 'package:badgemagic/providers/badge_settings_provider.dart';
 import 'package:badgemagic/providers/speed_dial_provider.dart';
 import 'package:badgemagic/providers/text_size_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,78 +23,114 @@ class SettingsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 2.h),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Selector<SpeedDialProvider, int>(
-            selector: (_, p) => p.getOuterValue(),
-            builder: (context, speed, _) => _CompactSlider(
-              label: 'SPD',
-              value: speed,
-              min: 1,
-              max: 8,
-              divisions: 7,
-              onChanged: (v) => context.read<SpeedDialProvider>().setDialValue(v),
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 2.h),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Selector<SpeedDialProvider, int>(
+              selector: (_, p) => p.getOuterValue(),
+              builder: (context, speed, _) => _CompactSlider(
+                label: 'SPD',
+                value: speed,
+                min: 1,
+                max: 8,
+                divisions: 7,
+                onChanged: (v) => context.read<SpeedDialProvider>().setDialValue(v),
+              ),
             ),
-          ),
-          Selector<AnimationBadgeProvider, int>(
-            selector: (_, p) => p.effectSpeed,
-            builder: (context, effectSpeed, _) => _CompactSlider(
-              label: 'FX',
-              value: effectSpeed,
-              min: 1,
-              max: 8,
-              divisions: 7,
-              onChanged: (v) => context.read<AnimationBadgeProvider>().setEffectSpeed(v),
+            Selector<AnimationBadgeProvider, int>(
+              selector: (_, p) => p.effectSpeed,
+              builder: (context, effectSpeed, _) => _CompactSlider(
+                label: 'FX',
+                value: effectSpeed,
+                min: 1,
+                max: 8,
+                divisions: 7,
+                onChanged: (v) => context.read<AnimationBadgeProvider>().setEffectSpeed(v),
+              ),
             ),
-          ),
-          ListenableBuilder(
-            listenable: context.read<TextSizeProvider>(),
-            builder: (context, _) {
-              final tp = context.read<TextSizeProvider>();
-              return Column(
-                mainAxisSize: MainAxisSize.min,
+            ListenableBuilder(
+              listenable: context.read<TextSizeProvider>(),
+              builder: (context, _) {
+                final tp = context.read<TextSizeProvider>();
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _CompactSlider(
+                      label: 'W',
+                      value: tp.widthScale,
+                      min: 1,
+                      max: 10,
+                      divisions: 9,
+                      onChanged: (v) {
+                        tp.setWidthScale(v);
+                        onTextSizeChanged();
+                      },
+                    ),
+                    _CompactSlider(
+                      label: 'H',
+                      value: tp.heightScale,
+                      min: 1,
+                      max: 10,
+                      divisions: 9,
+                      onChanged: (v) {
+                        tp.setHeightScale(v);
+                        onTextSizeChanged();
+                      },
+                    ),
+                    _CompactSlider(
+                      label: 'E',
+                      value: tp.emojiScale,
+                      min: 1,
+                      max: 10,
+                      divisions: 9,
+                      onChanged: (v) {
+                        tp.setEmojiScale(v);
+                        onTextSizeChanged();
+                      },
+                    ),
+                  ],
+                );
+              },
+            ),
+            Divider(height: 1, color: colorBorder),
+            SizedBox(height: 4.h),
+            Consumer<BadgeSettingsProvider>(
+              builder: (context, settings, _) => Wrap(
+                spacing: 8.w,
+                runSpacing: 2.h,
                 children: [
-                  _CompactSlider(
-                    label: 'W',
-                    value: tp.widthScale,
-                    min: 1,
-                    max: 10,
-                    divisions: 9,
-                    onChanged: (v) {
-                      tp.setWidthScale(v);
-                      onTextSizeChanged();
-                    },
+                  _ToggleChip(
+                    label: 'Center H',
+                    icon: Icons.align_horizontal_center,
+                    active: settings.centerHorizontal,
+                    onTap: () => settings.setCenterHorizontal(!settings.centerHorizontal),
                   ),
-                  _CompactSlider(
-                    label: 'H',
-                    value: tp.heightScale,
-                    min: 1,
-                    max: 10,
-                    divisions: 9,
-                    onChanged: (v) {
-                      tp.setHeightScale(v);
-                      onTextSizeChanged();
-                    },
+                  _ToggleChip(
+                    label: 'Center V',
+                    icon: Icons.align_vertical_center,
+                    active: settings.centerVertical,
+                    onTap: () => settings.setCenterVertical(!settings.centerVertical),
                   ),
-                  _CompactSlider(
-                    label: 'E',
-                    value: tp.emojiScale,
-                    min: 1,
-                    max: 10,
-                    divisions: 9,
-                    onChanged: (v) {
-                      tp.setEmojiScale(v);
-                      onTextSizeChanged();
-                    },
+                  _ToggleChip(
+                    label: 'Mirror',
+                    icon: Icons.flip,
+                    active: settings.mirrorHorizontal,
+                    onTap: () => settings.setMirrorHorizontal(!settings.mirrorHorizontal),
+                  ),
+                  _ToggleChip(
+                    label: 'Bold',
+                    icon: Icons.format_bold,
+                    active: settings.bold,
+                    onTap: () => settings.setBold(!settings.bold),
                   ),
                 ],
-              );
-            },
-          ),
-        ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -148,6 +185,53 @@ class _CompactSlider extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ToggleChip extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool active;
+  final VoidCallback onTap;
+
+  const _ToggleChip({
+    required this.label,
+    required this.icon,
+    required this.active,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          color: active ? colorPrimary.withAlpha(25) : colorGlass,
+          border: Border.all(
+            color: active ? colorPrimary : colorGlassBorder,
+            width: active ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: active ? colorPrimary : colorTextMuted),
+            SizedBox(width: 4.w),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.sp,
+                color: active ? colorPrimary : colorTextMuted,
+                fontWeight: active ? FontWeight.w600 : FontWeight.normal,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

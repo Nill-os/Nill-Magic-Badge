@@ -4,6 +4,7 @@ import 'package:badgemagic/providers/animation_badge_provider.dart';
 import 'package:badgemagic/providers/badge_scan_provider.dart';
 import 'package:badgemagic/providers/font_provider.dart';
 import 'package:badgemagic/providers/inline_image_provider.dart';
+import 'package:badgemagic/providers/badge_settings_provider.dart';
 import 'package:badgemagic/providers/pixel_emoji_provider.dart';
 import 'package:badgemagic/providers/service_locator.dart';
 import 'package:badgemagic/providers/speed_dial_provider.dart';
@@ -40,6 +41,7 @@ void main() {
         ChangeNotifierProvider(create: (_) => UsbTransferProvider()),
         ChangeNotifierProvider.value(value: getIt<TextSizeProvider>()),
         ChangeNotifierProvider(create: (_) => PixelEmojiProvider()),
+        ChangeNotifierProvider(create: (_) => BadgeSettingsProvider()),
       ],
       child: ScreenUtilInit(
         designSize: const Size(360, 690),

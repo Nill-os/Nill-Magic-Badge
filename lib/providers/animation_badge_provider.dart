@@ -34,6 +34,7 @@ import 'package:badgemagic/badge_animation/ani_beating_hearts.dart';
 import 'package:badgemagic/badge_animation/ani_fireworks.dart';
 import 'package:badgemagic/badge_animation/animation_abstract.dart';
 import 'package:badgemagic/badge_effect/badge_effect_abstract.dart';
+import 'package:badgemagic/providers/badge_settings_provider.dart';
 import 'package:badgemagic/badge_effect/border_effect.dart';
 import 'package:badgemagic/badge_effect/breathe_effect.dart';
 import 'package:badgemagic/badge_effect/fade_in_effect.dart';
@@ -47,6 +48,12 @@ import 'package:badgemagic/badge_effect/scanner_effect.dart';
 import 'package:badgemagic/badge_effect/sparkle_effect.dart';
 import 'package:badgemagic/badge_effect/strobe_effect.dart';
 import 'package:badgemagic/badge_effect/underline_effect.dart';
+import 'package:badgemagic/badge_effect/zigzag_effect.dart';
+import 'package:badgemagic/badge_effect/typewriter_effect.dart';
+import 'package:badgemagic/badge_effect/checkerboard_effect.dart';
+import 'package:badgemagic/badge_effect/matrix_effect.dart';
+import 'package:badgemagic/badge_effect/glitch_effect.dart';
+import 'package:badgemagic/badge_effect/heartbeat_effect.dart';
 import 'package:badgemagic/constants.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:badgemagic/badge_animation/ani_equalizer.dart';
@@ -95,6 +102,12 @@ Map<int, BadgeEffect> effectMap = {
   10: PulseEffect(),
   11: RainEffect(),
   12: SparkleEffect(),
+  13: ZigzagEffect(),
+  14: TypewriterEffect(),
+  15: CheckerboardEffect(),
+  16: MatrixEffect(),
+  17: GlitchEffect(),
+  18: HeartbeatEffect(),
 };
 
 const Map<int, String> effectNames = {
@@ -111,6 +124,12 @@ const Map<int, String> effectNames = {
   10: 'Pulse',
   11: 'Rain',
   12: 'Sparkle',
+  13: 'Zigzag',
+  14: 'Typewriter',
+  15: 'Checker',
+  16: 'Matrix',
+  17: 'Glitch',
+  18: 'Heartbeat',
 };
 
 const Map<int, IconData> effectIcons = {
@@ -127,6 +146,12 @@ const Map<int, IconData> effectIcons = {
   10: Icons.favorite,
   11: Icons.water_drop,
   12: Icons.auto_awesome,
+  13: Icons.show_chart,
+  14: Icons.keyboard,
+  15: Icons.grid_on,
+  16: Icons.terminal,
+  17: Icons.broken_image,
+  18: Icons.monitor_heart,
 };
 
 enum EffectType { flash, invert, marquee }
@@ -136,6 +161,7 @@ class AnimationBadgeProvider extends ChangeNotifier {
   int _animationSpeed = aniSpeedStrategy(0);
   Timer? _timer;
   int _effectSpeed = 4;
+  BadgeSettingsProvider? badgeSettings;
 
   int get effectSpeed => _effectSpeed;
 
@@ -494,6 +520,8 @@ class AnimationBadgeProvider extends ChangeNotifier {
     for (var effect in _currentEffect) {
       effect?.processEffect(effectIndex, canvas, badgeHeight, badgeWidth);
     }
+
+    badgeSettings?.applyToCanvas(canvas);
 
     _paintGrid = canvas;
     notifyListeners();
