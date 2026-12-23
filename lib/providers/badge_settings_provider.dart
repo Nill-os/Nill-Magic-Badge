@@ -35,7 +35,7 @@ class BadgeSettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void applyToCanvas(List<List<bool>> canvas) {
+  void applyPreEffects(List<List<bool>> canvas) {
     final rows = canvas.length;
     if (rows == 0) return;
     final cols = canvas[0].length;
@@ -104,14 +104,19 @@ class BadgeSettingsProvider extends ChangeNotifier {
         }
       }
     }
+  }
 
-    if (_mirrorHorizontal) {
-      for (int r = 0; r < rows; r++) {
-        for (int c = 0; c < cols ~/ 2; c++) {
-          final tmp = canvas[r][c];
-          canvas[r][c] = canvas[r][cols - 1 - c];
-          canvas[r][cols - 1 - c] = tmp;
-        }
+  void applyPostEffects(List<List<bool>> canvas) {
+    if (!_mirrorHorizontal) return;
+    final rows = canvas.length;
+    if (rows == 0) return;
+    final cols = canvas[0].length;
+
+    for (int r = 0; r < rows; r++) {
+      for (int c = 0; c < cols ~/ 2; c++) {
+        final tmp = canvas[r][c];
+        canvas[r][c] = canvas[r][cols - 1 - c];
+        canvas[r][cols - 1 - c] = tmp;
       }
     }
   }

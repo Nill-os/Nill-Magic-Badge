@@ -11,13 +11,22 @@ class MatrixEffect extends BadgeEffect {
   void processEffect(int animationIndex, List<List<bool>> canvas,
       int badgeHeight, int badgeWidth) {
     for (int c = 0; c < badgeWidth; c++) {
-      final seed = (c * 7 + 13) & 0xFF;
-      final dropRow = (animationIndex + seed) % (badgeHeight + 6);
+      if ((c * 7 + 3) % 4 != 0) continue;
+
+      bool colHasContent = false;
       for (int r = 0; r < badgeHeight; r++) {
-        if (!canvas[r][c]) {
-          final dist = dropRow - r;
-          if (dist >= 0 && dist < 4) canvas[r][c] = true;
+        if (canvas[r][c]) {
+          colHasContent = true;
+          break;
         }
+      }
+      if (colHasContent) continue;
+
+      final seed = (c * 7 + 13) & 0xFF;
+      final dropRow = (animationIndex + seed) % (badgeHeight + 8);
+      for (int r = 0; r < badgeHeight; r++) {
+        final dist = dropRow - r;
+        if (dist >= 0 && dist < 2) canvas[r][c] = true;
       }
     }
   }

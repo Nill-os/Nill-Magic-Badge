@@ -13,7 +13,9 @@ class CheckerboardEffect extends BadgeEffect {
     final phase = animationIndex % 6 < 3 ? 0 : 1;
     for (int r = 0; r < badgeHeight; r++) {
       for (int c = 0; c < badgeWidth; c++) {
-        if ((r + c + phase) % 2 == 0) canvas[r][c] = false;
+        if (!canvas[r][c] && (r + c + phase) % 2 == 0) {
+          canvas[r][c] = true;
+        }
       }
     }
   }
