@@ -516,12 +516,14 @@ class AnimationBadgeProvider extends ChangeNotifier {
     _currentAnimation.processAnimation(
         badgeHeight, badgeWidth, _animationIndex, newGrid, canvas);
 
+    badgeSettings?.applyPreEffects(canvas);
+
     final effectIndex = _animationIndex * _effectSpeed ~/ 4;
     for (var effect in _currentEffect) {
       effect?.processEffect(effectIndex, canvas, badgeHeight, badgeWidth);
     }
 
-    badgeSettings?.applyToCanvas(canvas);
+    badgeSettings?.applyPostEffects(canvas);
 
     _paintGrid = canvas;
     notifyListeners();
