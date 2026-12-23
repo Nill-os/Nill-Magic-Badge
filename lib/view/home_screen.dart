@@ -15,6 +15,7 @@ import 'package:badgemagic/view/widgets/badge_preview_section.dart';
 import 'package:badgemagic/view/widgets/badge_transfer.dart';
 import 'package:badgemagic/main.dart';
 import 'package:badgemagic/providers/animation_badge_provider.dart';
+import 'package:badgemagic/providers/badge_settings_provider.dart';
 import 'package:badgemagic/providers/inline_image_provider.dart';
 import 'package:badgemagic/providers/saved_badge_provider.dart';
 import 'package:badgemagic/providers/speed_dial_provider.dart';
@@ -84,6 +85,7 @@ class _HomeScreenState extends State<HomeScreen>
     inlineImageController.addListener(handleTextChange);
     _setPortraitOrientation();
     animationProvider = context.read<AnimationBadgeProvider>();
+    animationProvider.badgeSettings = context.read<BadgeSettingsProvider>();
     speedDialProvider = context.read<SpeedDialProvider>();
     _transfer = BadgeTransfer(
       animationProvider: animationProvider,

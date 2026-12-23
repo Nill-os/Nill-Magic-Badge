@@ -8,6 +8,7 @@ import 'package:badgemagic/providers/badge_share_provider.dart';
 import 'package:badgemagic/providers/badge_template_provider.dart';
 import 'package:badgemagic/providers/custom_font_provider.dart';
 import 'package:badgemagic/providers/batch_slot_provider.dart';
+import 'package:badgemagic/providers/badge_settings_provider.dart';
 import 'package:badgemagic/providers/compose_provider.dart';
 import 'package:badgemagic/providers/favorites_provider.dart';
 import 'package:badgemagic/providers/font_provider.dart';
@@ -105,6 +106,7 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (_) => PixelEmojiProvider()),
       ChangeNotifierProvider(create: (_) => AnimationBuilderProvider()),
       ChangeNotifierProvider(create: (_) => ComposeProvider()),
+      ChangeNotifierProvider(create: (_) => BadgeSettingsProvider()),
       ChangeNotifierProvider<CustomFontProvider>.value(
           value: getIt<CustomFontProvider>()),
     ],
