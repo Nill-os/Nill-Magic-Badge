@@ -5,7 +5,8 @@ class FixedAnimation extends BadgeAnimation {
   void processAnimation(int badgeHeight, int badgeWidth, int animationIndex,
       List<List<bool>> processGrid, List<List<bool>> canvas) {
     int newWidth = processGrid[0].length;
-    int horizontalOffset = ((badgeWidth - newWidth) / 2).floor();
+    int horizontalOffset =
+        newWidth <= badgeWidth ? (badgeWidth - newWidth) ~/ 2 : 0;
 
     for (int i = 0; i < badgeHeight; i++) {
       for (int j = 0; j < badgeWidth; j++) {
