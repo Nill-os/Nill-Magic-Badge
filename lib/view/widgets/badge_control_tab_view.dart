@@ -1,20 +1,20 @@
 import 'package:badgemagic/view/widgets/home_screen_tabs.dart';
-import 'package:badgemagic/view/widgets/speed_dial.dart';
+import 'package:badgemagic/view/widgets/settings_tab.dart';
 import 'package:badgemagic/view/widgets/transition_tab.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BadgeControlTabView extends StatelessWidget {
   final TabController controller;
-  final ValueChanged<bool>? onDialInteracting;
   final ValueChanged<String> onGifSelected;
   final String? selectedGifPath;
+  final VoidCallback onTextSizeChanged;
 
   const BadgeControlTabView({
     super.key,
     required this.controller,
     required this.onGifSelected,
-    this.onDialInteracting,
+    required this.onTextSizeChanged,
     this.selectedGifPath,
   });
 
@@ -26,12 +26,7 @@ class BadgeControlTabView extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         controller: controller,
         children: [
-          GestureDetector(
-            onPanDown: (_) => onDialInteracting?.call(true),
-            onPanCancel: () => onDialInteracting?.call(false),
-            onPanEnd: (_) => onDialInteracting?.call(false),
-            child: RadialDial(),
-          ),
+          SettingsTab(onTextSizeChanged: onTextSizeChanged),
           const TransitionTab(),
           const EffectTab(),
           AnimationTab(

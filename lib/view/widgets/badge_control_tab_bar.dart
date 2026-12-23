@@ -42,8 +42,8 @@ class BadgeControlTabBar extends StatelessWidget {
         labelPadding: EdgeInsets.symmetric(horizontal: 4.w),
         tabs: [
           Tab(
-            key: const ValueKey('tab_speed'),
-            text: l10n.speedTitle,
+            key: const ValueKey('tab_settings'),
+            text: 'Settings',
           ),
           Tab(
             key: const ValueKey('tab_transition'),

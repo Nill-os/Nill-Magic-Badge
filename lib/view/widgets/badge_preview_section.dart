@@ -1,14 +1,11 @@
 import 'package:badgemagic/constants.dart';
-import 'package:badgemagic/providers/text_size_provider.dart';
 import 'package:badgemagic/theme/app_radius.dart';
 import 'package:badgemagic/view/widgets/animated_badge.dart';
 import 'package:badgemagic/view/widgets/badge_text_input_field.dart';
 import 'package:badgemagic/view/widgets/emoji_picker_grid.dart';
-import 'package:badgemagic/view/widgets/text_size_selector.dart';
 import 'package:badgemagic/view/widgets/vector_view.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
 class BadgePreviewSection extends StatelessWidget {
   static const double _badgePreviewMaxWidth = 560;
@@ -110,10 +107,6 @@ class BadgePreviewSection extends StatelessWidget {
               ),
             ),
           ),
-        ),
-        TextSizeSelector(
-          provider: context.read<TextSizeProvider>(),
-          onChanged: onTextSizeChanged,
         ),
       ],
     );
