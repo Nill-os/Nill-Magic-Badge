@@ -207,9 +207,12 @@ class PixelEmojiProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  static List<List<bool>> gridFor(String name) => [
+  static final Map<String, List<List<bool>>> _gridCache = {};
+
+  static List<List<bool>> gridFor(String name) =>
+      _gridCache.putIfAbsent(name, () => [
         for (final row in emojis[name] ?? const <String>[])
           List.generate(size,
               (c) => (int.parse(row, radix: 16) >> (size - 1 - c)) & 1 == 1),
-      ];
+      ]);
 }

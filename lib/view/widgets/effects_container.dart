@@ -27,11 +27,12 @@ class EffectContainer extends StatelessWidget {
     final imageProvider =
         Provider.of<InlineImageProvider>(context, listen: false);
     final effectCardState =
-        Provider.of<AnimationBadgeProvider>(context);
+        Provider.of<AnimationBadgeProvider>(context, listen: false);
     final badgeEffect = effectMap[index];
-    final isActive = effectCardState.isEffectActive(badgeEffect);
 
-    return Container(
+    return Selector<AnimationBadgeProvider, bool>(
+      selector: (_, p) => p.isEffectActive(badgeEffect),
+      builder: (context, isActive, _) => Container(
       margin: EdgeInsets.all(4.w),
       height: 75.h,
       child: GestureDetector(
@@ -75,6 +76,7 @@ class EffectContainer extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 

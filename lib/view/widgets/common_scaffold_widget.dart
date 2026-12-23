@@ -68,9 +68,10 @@ class CommonScaffold extends StatelessWidget {
           ),
         ),
         actions: [
-          Consumer<AnimationBadgeProvider>(
-            builder: (context, animProvider, _) {
-              if (!animProvider.isNgConnected) return const SizedBox.shrink();
+          Selector<AnimationBadgeProvider, bool>(
+            selector: (_, p) => p.isNgConnected,
+            builder: (context, isConnected, _) {
+              if (!isConnected) return const SizedBox.shrink();
               return Padding(
                 padding: EdgeInsets.only(right: 12.w),
                 child: Container(

@@ -63,152 +63,139 @@ class _AniContainerState extends State<AniContainer> {
 
   @override
   Widget build(BuildContext context) {
-    AnimationBadgeProvider animationCardState =
-        Provider.of<AnimationBadgeProvider>(context);
+    return Selector<AnimationBadgeProvider, bool>(
+      selector: (_, p) => p.isAnimationActive(badgeAnimation),
+      builder: (context, isActive, _) {
+        final animationCardState = context.read<AnimationBadgeProvider>();
+        return Container(
+          margin: EdgeInsets.symmetric(horizontal: 5.w, vertical: 4.h),
+          height: 65.h,
+          child: GestureDetector(
+            onTap: () async {
+              final imageProvider =
+                  Provider.of<InlineImageProvider>(context, listen: false);
+              final textController = imageProvider.getController();
 
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 5.w, vertical: 4.h),
-      height: 65.h,
-      child: GestureDetector(
-        onTap: () async {
-          final imageProvider =
-              Provider.of<InlineImageProvider>(context, listen: false);
-          final textController = imageProvider.getController();
+              final currentIndex = animationCardState.getAnimationIndex();
 
-          final currentIndex =
-              Provider.of<AnimationBadgeProvider>(context, listen: false)
-                  .getAnimationIndex();
+              bool shouldSwitch = true;
+              bool isSpecialAndNotEmpty = false;
 
-          bool shouldSwitch = true;
-          bool isSpecialAndNotEmpty = false;
+              if (widget.index >= 9) {
+                if (textController.text.trim().isNotEmpty) {
+                  isSpecialAndNotEmpty = true;
+                  final switchResult = await showSpecialAnimationDialog(
+                      context, textController.text.trim());
+                  shouldSwitch = switchResult == true;
+                } else {
+                  if (isActive) {
+                    animationCardState.stopAllAnimations();
+                    return;
+                  }
+                }
+              }
 
-          if (widget.index >= 9) {
-            if (textController.text.trim().isNotEmpty) {
-              isSpecialAndNotEmpty = true;
-              final switchResult = await showSpecialAnimationDialog(
-                  context, textController.text.trim());
-              shouldSwitch = switchResult == true;
-            } else {
-              if (animationCardState.isAnimationActive(badgeAnimation)) {
-                animationCardState.stopAllAnimations();
+              if (!shouldSwitch) return;
+
+              if (currentIndex == 5 && widget.index != 5) {
+                imageProvider.savedMultiFrameText = textController.text;
+
+                int activeIndex = 0;
+                final parts = textController.text.split('|');
+                final cursorPosition = textController.selection.isValid
+                    ? textController.selection.baseOffset
+                    : textController.text.length;
+
+                int currentPos = 0;
+                for (int i = 0; i < parts.length; i++) {
+                  currentPos += parts[i].length + 1;
+                  if (cursorPosition < currentPos) {
+                    activeIndex = i;
+                    break;
+                  }
+                }
+                imageProvider.savedActiveFrameIndex = activeIndex;
+
+                if (parts.isNotEmpty) {
+                  textController.text = parts[activeIndex];
+                }
+
+                imageProvider.activeFrameController = null;
+              } else if (currentIndex != 5 && widget.index == 5) {
+                if (imageProvider.savedMultiFrameText != null) {
+                  List<String> parts =
+                      imageProvider.savedMultiFrameText!.split('|');
+                  int activeIndex = imageProvider.savedActiveFrameIndex ?? 0;
+
+                  if (activeIndex < parts.length) {
+                    parts[activeIndex] = textController.text;
+                  } else if (parts.isEmpty) {
+                    parts = [textController.text];
+                  }
+
+                  textController.text = parts.join('|');
+
+                  imageProvider.savedMultiFrameText = null;
+                  imageProvider.savedActiveFrameIndex = null;
+                }
+              }
+
+              if (isSpecialAndNotEmpty) {
+                textController.clear();
+                animationCardState.setAnimationMode(badgeAnimation);
+                animationCardState.badgeAnimation('', Converters(), false);
                 return;
               }
-            }
-          }
 
-          if (!shouldSwitch) return;
-
-          if (currentIndex == 5 && widget.index != 5) {
-            imageProvider.savedMultiFrameText = textController.text;
-
-            int activeIndex = 0;
-            final parts = textController.text.split('|');
-            final cursorPosition = textController.selection.isValid
-                ? textController.selection.baseOffset
-                : textController.text.length;
-
-            int currentPos = 0;
-            for (int i = 0; i < parts.length; i++) {
-              currentPos += parts[i].length + 1;
-              if (cursorPosition < currentPos) {
-                activeIndex = i;
-                break;
-              }
-            }
-            imageProvider.savedActiveFrameIndex = activeIndex;
-
-            if (parts.isNotEmpty) {
-              textController.text = parts[activeIndex];
-            }
-
-            imageProvider.activeFrameController = null;
-          } else if (currentIndex != 5 && widget.index == 5) {
-            if (imageProvider.savedMultiFrameText != null) {
-              List<String> parts =
-                  imageProvider.savedMultiFrameText!.split('|');
-              int activeIndex = imageProvider.savedActiveFrameIndex ?? 0;
-
-              if (activeIndex < parts.length) {
-                parts[activeIndex] = textController.text;
-              } else if (parts.isEmpty) {
-                parts = [textController.text];
-              }
-
-              textController.text = parts.join('|');
-
-              imageProvider.savedMultiFrameText = null;
-              imageProvider.savedActiveFrameIndex = null;
-            }
-          }
-
-          if (isSpecialAndNotEmpty) {
-            textController.clear();
-            animationCardState.setAnimationMode(badgeAnimation);
-            animationCardState.badgeAnimation('', Converters(), false);
-            return;
-          }
-
-          animationCardState.setAnimationMode(badgeAnimation);
-        },
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: animationCardState.isAnimationActive(badgeAnimation)
-                ? colorPrimary.withAlpha(25)
-                : colorGlass,
-            border: Border.all(
-              color: animationCardState.isAnimationActive(badgeAnimation)
-                  ? colorPrimary
-                  : colorGlassBorder,
-              width: animationCardState.isAnimationActive(badgeAnimation) ? 1.5 : 1,
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Flexible(
-                child: widget.icon != null
-                    ? Icon(
-                        widget.icon,
-                        size: 36,
-                        color:
-                            animationCardState.isAnimationActive(badgeAnimation)
-                                ? colorPrimary
-                                : colorTextMuted,
-                      )
-                    : (widget.animation != null
-                        ? Image.asset(
-                            widget.animation!,
-                            fit: BoxFit.fill,
-                            color: animationCardState
-                                    .isAnimationActive(badgeAnimation)
-                                ? colorPrimary
-                                : colorTextMuted,
-                            colorBlendMode: BlendMode.srcIn,
-                          )
-                        : SizedBox.shrink()),
-              ),
-              Padding(
-                padding: EdgeInsets.only(bottom: 6.h),
-                child: Text(
-                  _getLocalizedAnimationName(widget.animationName, context),
-                  style: TextStyle(
-                    fontSize: 9.sp,
-                    color: animationCardState.isAnimationActive(badgeAnimation)
-                        ? colorPrimary
-                        : colorTextMuted,
-                    fontWeight: animationCardState.isAnimationActive(badgeAnimation)
-                        ? FontWeight.w600
-                        : FontWeight.normal,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
+              animationCardState.setAnimationMode(badgeAnimation);
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: isActive ? colorPrimary.withAlpha(25) : colorGlass,
+                border: Border.all(
+                  color: isActive ? colorPrimary : colorGlassBorder,
+                  width: isActive ? 1.5 : 1,
                 ),
               ),
-            ],
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: widget.icon != null
+                        ? Icon(
+                            widget.icon,
+                            size: 36,
+                            color: isActive ? colorPrimary : colorTextMuted,
+                          )
+                        : (widget.animation != null
+                            ? Image.asset(
+                                widget.animation!,
+                                fit: BoxFit.fill,
+                                color: isActive ? colorPrimary : colorTextMuted,
+                                colorBlendMode: BlendMode.srcIn,
+                              )
+                            : SizedBox.shrink()),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.only(bottom: 6.h),
+                    child: Text(
+                      _getLocalizedAnimationName(widget.animationName, context),
+                      style: TextStyle(
+                        fontSize: 9.sp,
+                        color: isActive ? colorPrimary : colorTextMuted,
+                        fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

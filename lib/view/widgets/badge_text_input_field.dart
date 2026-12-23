@@ -172,7 +172,7 @@ class BadgeTextInputField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = GetIt.instance.get<LocalizationService>().l10n;
     final isAnimationMode =
-        Provider.of<AnimationBadgeProvider>(context).getAnimationIndex() == 5;
+        context.select<AnimationBadgeProvider, bool>((p) => p.getAnimationIndex() == 5);
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 8.h),
@@ -292,9 +292,9 @@ class BadgeTextInputField extends StatelessWidget {
               constraints: const BoxConstraints(),
               splashRadius: 24,
             ),
-            suffixIcon: Consumer<AnimationBadgeProvider>(
-              builder: (context, aniProvider, _) {
-                final isAnimationMode = aniProvider.getAnimationIndex() == 5;
+            suffixIcon: Selector<AnimationBadgeProvider, bool>(
+              selector: (_, p) => p.getAnimationIndex() == 5,
+              builder: (context, isAnimationMode, _) {
                 return Container(
                   constraints: BoxConstraints(
                     maxWidth: math.min(
