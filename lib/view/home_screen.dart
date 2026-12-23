@@ -63,7 +63,6 @@ class _HomeScreenState extends State<HomeScreen>
   late final BadgeTransfer _transfer;
 
   bool isPrefixIconClicked = false;
-  bool isDialInteracting = false;
   String? _selectedGifPath;
   String previousText = '';
   String _cachedText = '';
@@ -336,13 +335,9 @@ class _HomeScreenState extends State<HomeScreen>
                   );
                   final dialTabView = BadgeControlTabView(
                     controller: _tabController,
-                    onDialInteracting: (interacting) {
-                      setState(() {
-                        isDialInteracting = interacting;
-                      });
-                    },
                     onGifSelected: _handleGifSelected,
                     selectedGifPath: _selectedGifPath,
+                    onTextSizeChanged: _refreshPreview,
                   );
                   final buttonBar = Padding(
                     padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
@@ -367,9 +362,7 @@ class _HomeScreenState extends State<HomeScreen>
                     children: [
                       Expanded(
                         child: SingleChildScrollView(
-                          physics: isDialInteracting
-                              ? const NeverScrollableScrollPhysics()
-                              : const AlwaysScrollableScrollPhysics(),
+                          physics: const AlwaysScrollableScrollPhysics(),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [

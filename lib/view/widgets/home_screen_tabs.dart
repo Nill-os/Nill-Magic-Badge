@@ -21,38 +21,6 @@ class EffectTab extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
-          Consumer<AnimationBadgeProvider>(
-            builder: (context, provider, _) => Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
-              child: Row(
-                children: [
-                  Text('Speed', style: TextStyle(color: colorTextMuted, fontSize: 11.sp)),
-                  SizedBox(width: 4.w),
-                  Text('${provider.effectSpeed}',
-                      style: TextStyle(color: colorPrimary, fontSize: 13.sp, fontWeight: FontWeight.bold)),
-                  Expanded(
-                    child: SliderTheme(
-                      data: SliderThemeData(
-                        activeTrackColor: colorPrimary,
-                        inactiveTrackColor: colorBorder,
-                        thumbColor: colorPrimary,
-                        overlayColor: colorPrimary.withAlpha(40),
-                        trackHeight: 3,
-                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                      ),
-                      child: Slider(
-                        min: 1,
-                        max: 8,
-                        divisions: 7,
-                        value: provider.effectSpeed.toDouble(),
-                        onChanged: (v) => provider.setEffectSpeed(v.round()),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
           for (int r = 0; r < entries.length; r += 3)
             Row(
               children: [
@@ -91,9 +59,10 @@ class GifAniContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AnimationBadgeProvider>(
-      builder: (context, animProv, _) {
-        final isSelected = animProv.isGifActive && selectedGifPath == assetPath;
+    return Selector<AnimationBadgeProvider, bool>(
+      selector: (_, p) => p.isGifActive,
+      builder: (context, isGifActive, _) {
+        final isSelected = isGifActive && selectedGifPath == assetPath;
         return Container(
           margin: EdgeInsets.symmetric(horizontal: 5.w, vertical: 4.h),
           height: 65.h,
